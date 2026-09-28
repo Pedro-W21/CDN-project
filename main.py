@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 app = FastAPI()
 
@@ -8,6 +8,12 @@ def read_root():
     return {"Hello": "World"}
 
 
+
 @app.get("/items/{item_id}")
-def read_item(item_id: int, q: str | None = None):
-    return {"item_id": item_id, "q": q}
+async def read_item(item_id: str):
+    raise HTTPException(
+        status_code=404,
+        detail=f"Item '{item_id}' not found on the server"
+    )
+
+    return {"item":item_id}
