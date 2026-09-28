@@ -5,6 +5,10 @@ app = FastAPI()
 
 @app.get("/")
 def read_root():
+    raise HTTPException(
+        status_code=404,
+        detail=f"Item not found on the server"
+    )
     return {"Hello": "World"}
 
 
