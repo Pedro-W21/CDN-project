@@ -1,23 +1,27 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
+from fastapi.responses import FileResponse
 
 app = FastAPI()
 
+pics = {
+    "cat": "images/cat.jpg"
+}
 
 @app.get("/")
 def read_root():
-    raise HTTPException(
-        status_code=404,
-        detail=f"Item not found on the server"
-    )
     return {"Hello": "World"}
 
+@app.get("/images/{pic_name}")
+async def read_item(pic_name: str):
+    if pic_name not in pics:
+        return FileResponse(
+            "images/404.jpg",
+            media_type="image/jpeg",
+            status_code=404
+        )
 
-
-@app.get("/items/{item_id}")
-async def read_item(item_id: str):
-    raise HTTPException(
-        status_code=404,
-        detail=f"Item '{item_id}' not found on the server"
+    return FileResponse(
+        pics[pic_name],
+        media_type="image/jpeg"
     )
 
-    return {"item":item_id}
