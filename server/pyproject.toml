@@ -7,7 +7,12 @@ authors = [
     { name = "Vision295", email = "theophilewachtel@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "fastapi>=0.143.0",
+    "httpx>=0.28.1",
+    "python-multipart>=0.0.32",
+    "uvicorn[standard]>=0.54.0",
+]
 
 [project.scripts]
 server = "server:main"
