@@ -31,8 +31,8 @@ repo du code du groupe 14 du projet GNS3 en 3TC
 ## Exécution
 - testé et codé pour python 3.12.x
 - nécessite l'installation des modules précis de `requirements.txt` avec `pip install -r requirements.txt`
-- lancer GNS3 avec un projet vide ou un état intermédiaire du réseau décrit dans le fichier d'intention voulu
-- lancer `GenerateRouterConfig.py {cfg/telnet} {chemin relatif ou absolu vers le fichier d'intention}` avec un interpréteur python 3.12.x
+- lancer `GenerateRouterConfig.py {cfg/telnet} {chemin relatif ou absolu vers le fichier d'intention} {chemin relatif ou absolu vers le dossier qui contiendra le lab généré}` avec un interpréteur python 3.12.x
+- cela va générer les configurations et le lab.clab.yaml dans le dossier cible, il suffit ensuite de se positionner dans le dossier donné contenant le yaml à sa racine et de lancer `containerlab deploy`
 
 Remarque : Comme seules les loopback sont advertised en BGP, pour ping entre routeurs il faut faire `ping {cible} source lo1` (le `source lo1` met comme adresse source l'adresse de loopback du routeur qui ping, ce qui permet aux ICMP echo reply de revenir)
 
