@@ -1,4 +1,4 @@
-import os, time, threading, urllib.request, urllib.error
+import os, time, threading, hashlib,urllib.request, urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 #défini l'adresse dus serveur origin
@@ -11,9 +11,19 @@ TTL = int(os.environ.get("TTL", "60"))
 PORT = int(os.environ.get("PORT", "8080"))
 NAME = os.environ.get("NAME", os.uname().nodename)
 
+# URL de ce surrogate + liste de tous les membres du cluster (lui compris)
+SELF   = os.environ.get("SELF_URL", "").rstrip("/")
+PEERS  = [p.strip().rstrip("/") for p in os.environ.get("PEERS", "").split(",") if p.strip()]
+if SELF and SELF not in PEERS:
+    PEERS.append(SELF)
+
 cache = {} # (expiration, status, content-type, corps)
 # mécanisme de protection pour lock entre deux threads
 lock = threading.Lock()
+
+def owner_of(path):
+    """Rendezvous hashing : le membre au meilleur score est le propriétaire."""
+    return max(PEERS, key=lambda p: hashlib.sha256((p + path).encode()).digest())
 
 # classe pour gérrer les requêtes HTTP entrantes
 class Handler(BaseHTTPRequestHandler):
