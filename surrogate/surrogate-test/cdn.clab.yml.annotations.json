@@ -1,0 +1,33 @@
+{
+  "freeTextAnnotations": [],
+  "freeShapeAnnotations": [],
+  "trafficRateAnnotations": [],
+  "groupStyleAnnotations": [],
+  "networkNodeAnnotations": [],
+  "nodeAnnotations": [
+    {
+      "id": "origin",
+      "position": {
+        "x": 200,
+        "y": 360
+      }
+    },
+    {
+      "id": "surrogate",
+      "position": {
+        "x": 460,
+        "y": 340
+      }
+    },
+    {
+      "id": "client",
+      "position": {
+        "x": 700,
+        "y": 360
+      }
+    }
+  ],
+  "edgeAnnotations": [],
+  "aliasEndpointAnnotations": [],
+  "viewerSettings": {}
+}

@@ -1,0 +1,24 @@
+name: cdn-test
+
+topology:
+  nodes:
+    origin:
+      kind: linux
+      image: python:3-alpine
+      cmd: sh -c "mkdir -p /www && echo '<h1>Hello depuis origin</h1>' > /www/index.html && head -c 1000000 /dev/urandom > /www/big.bin && cd /www && python -m http.server 8080"
+
+    surrogate:
+      kind: linux
+      image: python:3-alpine
+      binds:
+        - ../surrogate.py:/surrogate/surrogate.py
+      env:
+        ORIGIN: http://clab-cdn-test-origin:8080
+        TTL: "30"
+        NAME: surrogate-1
+      cmd: python /surrogate/surrogate.py
+
+    client:
+      kind: linux
+      image: alpine:latest
+      cmd: sleep infinity
