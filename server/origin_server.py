@@ -1,20 +1,13 @@
 # Run with:  uv run uvicorn origin_server:app --host :: --port 8000
 
 import asyncio
-import re
 from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
-from config import IP_SURROGATES, node_url
-
-IMAGES_DIR = Path(__file__).parent / "images"
-PUSH_TIMEOUT = 5.0
-
-# Only simple names, so "../../etc/passwd" can't escape IMAGES_DIR
-VALID_NAME = re.compile(r"^[A-Za-z0-9_-]+$")
+from config import IMAGES_DIR, IP_SURROGATES, PUSH_TIMEOUT, VALID_NAME, node_url
 
 app = FastAPI()
 
