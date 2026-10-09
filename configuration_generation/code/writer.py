@@ -217,6 +217,9 @@ def generate_clab_conf(routers:dict[str, "Router"], lab_name:str = "default-cdn-
             binds:
                 - routers/{router.hostname}/daemons:/etc/frr/daemons
                 - routers/{router.hostname}/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
 """)
 		for (link, interface) in router.interface_per_link.items():
 			if (link, router.hostname) not in links:
