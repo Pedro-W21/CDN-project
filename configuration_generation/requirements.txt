@@ -1,0 +1,2 @@
+gns3fy~=0.8.0
+pydantic==1.9.2
