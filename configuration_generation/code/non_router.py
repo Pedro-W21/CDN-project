@@ -15,7 +15,7 @@ class NonRouter:
         commands.append(f"                - ip -6 addr add {str(self.personal_ip)}/{subnetwork.start_of_free_spots * 16} dev {self.link_interface}")
         if self.second_ip is not None:
             commands.append(f"                - ip -6 addr add {self.second_ip} dev {self.link_interface}")
-        commands.append(f"                - ip -6 route add default via {str(target_router.ip_per_link[self.hostname])}")
+        commands.append(f"                - ip -6 route replace default via {str(target_router.ip_per_link[self.hostname])} dev {self.link_interface}")
         self.finished_commands = "\n".join(commands)
 
 
