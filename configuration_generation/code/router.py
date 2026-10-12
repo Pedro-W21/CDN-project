@@ -221,8 +221,6 @@ class Router:
         my_as = autonomous_systems[self.AS_number]
 
         self.voisins_ibgp = my_as.hashset_routers.difference({self.hostname})
-        print(self.voisins_ibgp)
-        print(self.type_per_link_hostname)
         for voisin in self.voisins_ibgp:
             if voisin in all_routers.keys():
                 self.type_per_link_hostname[voisin] = "Router"
