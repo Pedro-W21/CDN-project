@@ -3,7 +3,7 @@
         {
             "ipv6_prefix":"2001:200:100::/64",
             "AS_number":111,
-            "routers":["R1", "R2", "R5", "R6"],
+            "routers":["R1", "R2", "R5", "R6", "S1"],
             "internal_routing":"OSPF",
             "connected_AS":[[110, "peer", {"R1":"2001:200:201::/64", "R2":"2001:200:202::/64"}], [120, "client", {"R5":"2001:200:401::/64"}], [130, "client", {"R6":"2001:200:601::/64"}]],
             "loopback_prefix":"2001:200:110::/128"
@@ -59,7 +59,7 @@
         },
         {
             "hostname":"R6",
-            "links":[{"type":"Router", "hostname":"R5"}, {"type":"Router", "hostname":"R20"}],
+            "links":[{"type":"Router", "hostname":"R5"}, {"type":"Router", "hostname":"R20"}, {"type":"Server", "hostname":"S1"}],
             "AS_number":111
         },
         
@@ -104,6 +104,12 @@
             "hostname":"R31",
             "links":[{"type":"Router", "hostname":"R30"}],
             "AS_number":112
+        }
+    ],
+    "Les_non_routeurs":[
+        {
+            "hostname":"S1",
+            "image":"ghcr.io/hellt/network-multitool"
         }
     ]
 }

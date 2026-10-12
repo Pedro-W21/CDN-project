@@ -5,14 +5,23 @@ from autonomous_system import AS, GlobalRouterIDCounter
 from ipv6 import SubNetwork
 from router import Router
 from writer import get_final_config_string
+from non_router import NonRouter
 
 AS_LIST_NAME = "Les_AS"
 ROUTER_LIST_NAME = "Les_routeurs"
+NON_ROUTER_LIST_NAME = "Les_non_routeurs"
 
 
 def router_list_into_hostname_dictionary(router_list: list[Router]) -> dict[str, Router]:
     dico = {}
     for router in router_list:
+        dico[router.hostname] = router
+    return dico
+
+
+def non_router_list_into_hostname_dictionary(non_router_list: list[NonRouter]) -> dict[str, NonRouter]:
+    dico = {}
+    for router in non_router_list:
         dico[router.hostname] = router
     return dico
 
@@ -52,4 +61,18 @@ def parse_intent_file(file_path: str) -> tuple[list[AS], list[Router]]:
             as_number = router["AS_number"]
             position = router.get("position", {"x": 0, "y": 0})
             les_routers.append(Router(hostname, links, as_number, position))
-        return (les_as, les_routers)
+        les_non_routers = []
+        for non_router in data[NON_ROUTER_LIST_NAME]:
+            hostname = non_router["hostname"]
+            as_number = None
+            for autonomous in les_as:
+                if hostname in autonomous.hashset_routers:
+                    as_number = autonomous.AS_number
+            image = non_router["image"]
+            linked_router = None
+            for router in les_routers:
+                for link in router.links:
+                    if link["hostname"] == hostname:
+                        linked_router = router.hostname
+            les_non_routers.append(NonRouter(hostname, linked_router, as_number, image, None))
+        return (les_as, les_routers, les_non_routers)

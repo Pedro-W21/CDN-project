@@ -77,21 +77,28 @@ def main(mode: str, file: str, output_folder:str) -> None:
 		os.mkdir(output_folder + "/routers")
 	except (FileExistsError) as e:
 		print("Router folder already existed, continuing")
+	try:
+		os.mkdir(output_folder + "/non_routers")
+	except (FileExistsError) as e:
+		print("Non-router folder already existed, continuing")
 
-	(les_as, les_routers) = parser.parse_intent_file(file)
+	(les_as, les_routers, les_non_routeurs) = parser.parse_intent_file(file)
 
 	as_dico = parser.as_list_into_as_number_dictionary(les_as)
 	router_dico = parser.router_list_into_hostname_dictionary(les_routers)
+	non_router_dico = parser.non_router_list_into_hostname_dictionary(les_non_routeurs)
 
 	for router in les_routers:
-		router.set_interface_configuration_data(as_dico, router_dico, mode)
+		router.set_interface_configuration_data(as_dico, router_dico, mode, non_router_dico)
 	for router in les_routers:
 		router.set_loopback_configuration_data(as_dico, router_dico, mode)
+	for non_router in les_non_routeurs:
+		non_router.generate_commands(router_dico)
 
 
 	config_data = {router.hostname: "" for router in les_routers}
 	for router in les_routers:
-		router.set_bgp_config_data(as_dico, router_dico, mode)
+		router.set_bgp_config_data(as_dico, router_dico, mode, non_router_dico)
 
 		try:
 			config_data[router.hostname] = writer.get_final_config_string(as_dico[router.AS_number], router, mode)
@@ -107,7 +114,7 @@ def main(mode: str, file: str, output_folder:str) -> None:
 		except (ValueError, FileNotFoundError) as e:
 			print(f"Error creating configuration for {router.hostname}: {e}")
 	with open(output_folder + "/lab.clab.yaml", "w+") as f:
-		f.write(writer.generate_clab_conf(router_dico))
+		f.write(writer.generate_clab_conf(router_dico, non_router_dico))
 	for router in les_routers:
 		try:
 			pass

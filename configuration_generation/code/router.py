@@ -10,6 +10,7 @@ class Router:
         self.hostname = hostname
         self.links = links
         self.AS_number = AS_number
+        self.type_per_link_hostname = {link["hostname"]:link["type"] for link in self.links}
         self.passive_interfaces = set()
         self.loopback_interfaces = set()
         self.counter_loopback_interfaces = 0
@@ -121,7 +122,7 @@ class Router:
                     raise KeyError("Le routeur cible n'a pas de lien dans l'autre sens")
 
     def set_interface_configuration_data(self, autonomous_systems: dict[int, AS], all_routers: dict[str, "Router"],
-                                         mode: str):
+                                         mode: str, all_non_routers: dict[str, "NonRouter"]):
         """
         Génère les string de configuration par lien pour le routeur self
 
@@ -142,16 +143,23 @@ class Router:
             if not self.subnetworks_per_link.get(link["hostname"], False):
                 if link["hostname"] in my_as.hashset_routers:
                     self.subnetworks_per_link[link["hostname"]] = my_as.ipv6_prefix.next_subnetwork_with_n_routers(2)
-                    all_routers[link["hostname"]].subnetworks_per_link[self.hostname] = self.subnetworks_per_link[
-                        link["hostname"]]
+                    if link["type"] == "Router":
+                        all_routers[link["hostname"]].subnetworks_per_link[self.hostname] = self.subnetworks_per_link[
+                            link["hostname"]]
                 else:
                     self.passive_interfaces.add(self.interface_per_link[link["hostname"]])
                     is_ospf_passive = True
-                    #print(link["hostname"], all_routers[link["hostname"]].AS_number)
-                    picked_transport_interface = SubNetwork(
-                        my_as.connected_AS_dict[all_routers[link["hostname"]].AS_number][1][self.hostname], 2)
-                    self.subnetworks_per_link[link["hostname"]] = picked_transport_interface
-                    all_routers[link["hostname"]].subnetworks_per_link[self.hostname] = picked_transport_interface
+
+                    # TODO : add non-router support here
+                    if link["type"] == "Router":
+                        picked_transport_interface = SubNetwork(
+                            my_as.connected_AS_dict[all_routers[link["hostname"]].AS_number][1][self.hostname], 2)
+                        self.subnetworks_per_link[link["hostname"]] = picked_transport_interface
+                        all_routers[link["hostname"]].subnetworks_per_link[self.hostname] = picked_transport_interface
+                    else:
+                        picked_transport_interface = SubNetwork(
+                            my_as.connected_AS_dict[all_non_routers[link["hostname"]].AS_number][1][self.hostname], 2)
+                        self.subnetworks_per_link[link["hostname"]] = picked_transport_interface
             elif link["hostname"] not in my_as.hashset_routers:
                 self.passive_interfaces.add(self.interface_per_link[link["hostname"]])
             ip_address = self.subnetworks_per_link[link["hostname"]].get_ip_address_with_router_id(
@@ -203,7 +211,7 @@ class Router:
             # todo : telnet command
             self.internal_routing_loopback_config = f"interface {STANDARD_LOOPBACK_INTERFACE}\nno ip address\nipv6 enable\nipv6 address {self.loopback_address}/128\nipv6 ospf {NOM_PROCESSUS_IGP_PAR_DEFAUT} area 0\n"
 
-    def set_bgp_config_data(self, autonomous_systems: dict[int, AS], all_routers: dict[str, "Router"], mode: str):
+    def set_bgp_config_data(self, autonomous_systems: dict[int, AS], all_routers: dict[str, "Router"], mode: str, all_non_routers: dict[str, "NonRouter"]):
         """
         Génère le string de configuration bgp du router self
 
@@ -213,11 +221,24 @@ class Router:
         my_as = autonomous_systems[self.AS_number]
 
         self.voisins_ibgp = my_as.hashset_routers.difference({self.hostname})
+        print(self.voisins_ibgp)
+        print(self.type_per_link_hostname)
+        for voisin in self.voisins_ibgp:
+            if voisin in all_routers.keys():
+                self.type_per_link_hostname[voisin] = "Router"
+            else:
+                self.type_per_link_hostname[voisin] = "NonRouter"
+
         for link in self.links:
-            if all_routers[link["hostname"]].AS_number != self.AS_number:
-                self.voisins_ebgp[link["hostname"]] = all_routers[link["hostname"]].AS_number
+
+            # TODO : add non-router support here
+            if link["type"] == "Router":
+                if all_routers[link["hostname"]].AS_number != self.AS_number:
+                    self.voisins_ebgp[link["hostname"]] = all_routers[link["hostname"]].AS_number
+            else:
+                if all_non_routers[link["hostname"]].AS_number != self.AS_number:
+                    self.voisins_ebgp[link["hostname"]] = all_non_routers[link["hostname"]].AS_number
         if mode == "telnet":
-            # todo : telnet commands
             self.config_bgp = f"router bgp {self.AS_number}\nbgp router-id {self.router_id}.{self.router_id}.{self.router_id}.{self.router_id}\n"
             config_address_family = ""
             config_neighbors_ibgp = "address-family ipv6 unicast\n"
@@ -243,19 +264,29 @@ class Router:
             config_address_family = ""
             config_neighbors_ibgp = ""
             for voisin_ibgp in self.voisins_ibgp:
-                remote_ip = all_routers[voisin_ibgp].loopback_address
-                config_neighbors_ibgp += f"  neighbor {remote_ip} remote-as {self.AS_number}\n  neighbor {remote_ip} update-source {STANDARD_LOOPBACK_INTERFACE}\n  neighbor {remote_ip} next-hop-self\n"
-                config_address_family += f"  neighbor {remote_ip} activate\n  neighbor {remote_ip} send-community\n"
+                if self.type_per_link_hostname[voisin_ibgp] == "Router":
+                    remote_ip = all_routers[voisin_ibgp].loopback_address
+                    config_neighbors_ibgp += f"  neighbor {remote_ip} remote-as {self.AS_number}\n  neighbor {remote_ip} update-source {STANDARD_LOOPBACK_INTERFACE}\n  neighbor {remote_ip} next-hop-self\n"
+                    config_address_family += f"  neighbor {remote_ip} activate\n  neighbor {remote_ip} send-community\n"
+                elif voisin_ibgp in self.subnetworks_per_link.keys():
+                    remote_ip = all_non_routers[voisin_ibgp].personal_ip
+                    subnetwork = self.subnetworks_per_link[voisin_ibgp]
+                    config_address_family += f"  network {remote_ip}/{subnetwork.start_of_free_spots * 16}"
             config_neighbors_ebgp = ""
             for voisin_ebgp in self.voisins_ebgp:
-                remote_ip = all_routers[voisin_ebgp].ip_per_link[self.hostname]
-                remote_as = all_routers[voisin_ebgp].AS_number
-                config_neighbors_ebgp += f"  neighbor {remote_ip} remote-as {all_routers[voisin_ebgp].AS_number}\n"  # neighbor {remote_ip} update-source {STANDARD_LOOPBACK_INTERFACE}\n neighbor {remote_ip} ebgp-multihop 2\n"
-                config_address_family += f"  neighbor {remote_ip} activate\n  neighbor {remote_ip} send-community\n  neighbor {remote_ip} route-map {my_as.community_data[remote_as]["route_map_in_bgp_name"]} in\n"
-                # TODO : make client-specific route-map (FRR doesn't advertise at all without route maps ??)
-                if my_as.connected_AS_dict[remote_as][0] != "client":
-                    config_address_family += f"  neighbor {remote_ip} route-map General-OUT out\n"
-                self.used_route_maps.add(remote_as)
+                if self.type_per_link_hostname[voisin_ebgp] == "Router":
+                    remote_ip = all_routers[voisin_ebgp].ip_per_link[self.hostname]
+                    remote_as = all_routers[voisin_ebgp].AS_number
+                    config_neighbors_ebgp += f"  neighbor {remote_ip} remote-as {all_routers[voisin_ebgp].AS_number}\n"  # neighbor {remote_ip} update-source {STANDARD_LOOPBACK_INTERFACE}\n neighbor {remote_ip} ebgp-multihop 2\n"
+                    config_address_family += f"  neighbor {remote_ip} activate\n  neighbor {remote_ip} send-community\n  neighbor {remote_ip} route-map {my_as.community_data[remote_as]["route_map_in_bgp_name"]} in\n"
+                    # TODO : make client-specific route-map (FRR doesn't advertise at all without route maps by default ??)
+                    if my_as.connected_AS_dict[remote_as][0] != "client":
+                        config_address_family += f"  neighbor {remote_ip} route-map General-OUT out\n"
+                    self.used_route_maps.add(remote_as)
+                elif voisin_ibgp in self.subnetworks_per_link.keys():
+                    remote_ip = all_non_routers[voisin_ebgp].personal_ip
+                    subnetwork = self.subnetworks_per_link[voisin_ebgp]
+                    config_address_family += f"  network {remote_ip}/{subnetwork.start_of_free_spots * 16}"
             config_address_family += f"  network {self.loopback_address}/128\n"
             self.config_bgp = f"""
 router bgp {self.AS_number}

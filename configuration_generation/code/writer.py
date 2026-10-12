@@ -205,7 +205,7 @@ def get_all_telnet_commands(AS:AS, router:"Router"):
 			final.remove(commande)
 	return final
 
-def generate_clab_conf(routers:dict[str, "Router"], lab_name:str = "default-cdn-lab") -> str:
+def generate_clab_conf(routers:dict[str, "Router"], non_routers:dict[str, "NonRouter"], lab_name:str = "default-cdn-lab") -> str:
 	nodes = []
 	endpoints = []
 	links = set()
@@ -223,9 +223,25 @@ def generate_clab_conf(routers:dict[str, "Router"], lab_name:str = "default-cdn-
 """)
 		for (link, interface) in router.interface_per_link.items():
 			if (link, router.hostname) not in links:
-				endpoints.append(f"""
-        - endpoints: ["{router.hostname}:{interface}", "{link}:{routers[link].interface_per_link[router.hostname]}"]""")
 				links.add((router.hostname, link))
+				if router.type_per_link_hostname[link] == "Router":
+					endpoints.append(f"""
+        - endpoints: ["{router.hostname}:{interface}", "{link}:{routers[link].interface_per_link[router.hostname]}"]""")
+				else:
+					endpoints.append(f"""
+        - endpoints: ["{router.hostname}:{interface}", "{link}:{non_routers[link].link_interface}"]""")
+	for non_router in non_routers.values():
+		
+		nodes.append(f"""
+        {non_router.hostname}:
+            kind: linux
+            image: {non_router.image}
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+{non_router.finished_commands}
+""")
 
 	nodes_str = "".join(nodes)
 	endpoints_str = "".join(endpoints)
