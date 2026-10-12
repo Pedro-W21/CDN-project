@@ -1,0 +1,61 @@
+name: cdn-test
+
+mgmt:
+  network: clab
+  ipv4-subnet: 172.30.30.0/24
+
+topology:
+  nodes:
+    origin:
+      kind: linux
+      image: cdn-base:latest
+      mgmt-ipv4: 172.30.30.10
+      cmd: sh -c "mkdir -p /www && cd /www && echo hello > index.html && head -c 200000 /dev/urandom > big.bin && python -m http.server 8080"
+
+    s1:
+      kind: linux
+      image: cdn-base:latest
+      mgmt-ipv4: 172.30.30.11
+      binds:
+        - ./surrogate.py:/app/surrogate.py:ro
+      env:
+        NAME: s1
+        ORIGIN: http://172.30.30.10:8080
+        SELF_URL: http://172.30.30.11:8080
+        PEERS: http://172.30.30.11:8080,http://172.30.30.12:8080,http://172.30.30.13:8080
+        TTL: "60"
+      cmd: python /app/surrogate.py
+
+    s2:
+      kind: linux
+      image: cdn-base:latest
+      mgmt-ipv4: 172.30.30.12
+      binds:
+        - ./surrogate.py:/app/surrogate.py:ro
+      env:
+        NAME: s2
+        ORIGIN: http://172.30.30.10:8080
+        SELF_URL: http://172.30.30.12:8080
+        PEERS: http://172.30.30.11:8080,http://172.30.30.12:8080,http://172.30.30.13:8080
+        TTL: "60"
+      cmd: python /app/surrogate.py
+
+    s3:
+      kind: linux
+      image: cdn-base:latest
+      mgmt-ipv4: 172.30.30.13
+      binds:
+        - ./surrogate.py:/app/surrogate.py:ro
+      env:
+        NAME: s3
+        ORIGIN: http://172.30.30.10:8080
+        SELF_URL: http://172.30.30.13:8080
+        PEERS: http://172.30.30.11:8080,http://172.30.30.12:8080,http://172.30.30.13:8080
+        TTL: "60"
+      cmd: python /app/surrogate.py
+
+    client:
+      kind: linux
+      image: cdn-base:latest
+      mgmt-ipv4: 172.30.30.100
+      cmd: sleep infinity

@@ -1,0 +1,47 @@
+{
+  "freeTextAnnotations": [],
+  "freeShapeAnnotations": [],
+  "trafficRateAnnotations": [],
+  "groupStyleAnnotations": [],
+  "networkNodeAnnotations": [],
+  "nodeAnnotations": [
+    {
+      "id": "origin",
+      "position": {
+        "x": 40,
+        "y": 360
+      }
+    },
+    {
+      "id": "s1",
+      "position": {
+        "x": 260,
+        "y": 340
+      }
+    },
+    {
+      "id": "s2",
+      "position": {
+        "x": 440,
+        "y": 360
+      }
+    },
+    {
+      "id": "s3",
+      "position": {
+        "x": 660,
+        "y": 340
+      }
+    },
+    {
+      "id": "client",
+      "position": {
+        "x": 840,
+        "y": 360
+      }
+    }
+  ],
+  "edgeAnnotations": [],
+  "aliasEndpointAnnotations": [],
+  "viewerSettings": {}
+}
