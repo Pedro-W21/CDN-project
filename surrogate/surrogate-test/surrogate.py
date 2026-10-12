@@ -1,0 +1,92 @@
+import os, time, hashlib
+import httpx
+from fastapi import FastAPI, Request, Response
+
+ORIGIN = os.environ.get("ORIGIN", "http://192.168.3.2:8080").rstrip("/")
+TTL    = int(os.environ.get("TTL", "60"))
+PORT   = int(os.environ.get("PORT", "8080"))
+NAME   = os.environ.get("NAME", os.uname().nodename)
+
+SELF  = os.environ.get("SELF_URL", "").rstrip("/")
+PEERS = [p.strip().rstrip("/") for p in os.environ.get("PEERS", "").split(",") if p.strip()]
+if SELF and SELF not in PEERS:
+    PEERS.append(SELF)
+
+cache = {}  # clé -> (expiration, status, content-type, corps)
+
+app = FastAPI()
+client = httpx.AsyncClient(timeout=5, follow_redirects=False)
+
+
+def owner_of(key: str) -> str:
+    """Rendezvous hashing : le membre au meilleur score est le propriétaire."""
+    return max(PEERS, key=lambda p: hashlib.sha256((p + key).encode()).digest())
+
+
+async def fetch(url: str, internal: bool = False):
+    """GET url -> (statut, content-type, corps, x-cache). Lève une exception si injoignable."""
+    headers = {"X-Internal": "1"} if internal else {}
+    r = await client.get(url, headers=headers)   # httpx ne lève pas sur 4xx/5xx
+    return (r.status_code,
+            r.headers.get("content-type", "application/octet-stream"),
+            r.content,
+            r.headers.get("x-cache", ""))
+
+
+def reply(status, ctype, body, xcache, owner):
+    return Response(
+        content=body,
+        status_code=status,
+        media_type=ctype,
+        headers={
+            "X-Cache": xcache,
+            "X-Surrogate": NAME,
+            "X-Owner": owner or "-",
+        },
+    )
+
+
+async def serve_local(key, hit_label, miss_label, owner=None):
+    now = time.time()
+    entry = cache.get(key)
+    if entry and entry[0] > now:
+        return reply(entry[1], entry[2], entry[3], hit_label, owner or SELF)
+
+    try:
+        status, ctype, body, _ = await fetch(ORIGIN + key)
+    except Exception as e:
+        return reply(502, "text/plain", f"Origin unreachable: {e}\n".encode(),
+                     "ERROR", owner or SELF)
+
+    if status == 200:
+        cache[key] = (now + TTL, status, ctype, body)
+    return reply(status, ctype, body, miss_label, owner or SELF)
+
+
+@app.get("/{full_path:path}")
+async def handle(request: Request, full_path: str):
+    # clé = chemin + query string (équivalent de self.path)
+    key = request.url.path + (f"?{request.url.query}" if request.url.query else "")
+    internal = request.headers.get("X-Internal") == "1"
+
+    # Requête d'un pair : jamais de re-relais (évite les boucles)
+    if internal or not PEERS:
+        return await serve_local(key, "HIT", "MISS")
+
+    owner = owner_of(key)
+    if owner == SELF:
+        return await serve_local(key, "HIT", "MISS")
+
+    # Pas propriétaire : on demande au propriétaire
+    try:
+        status, ctype, body, xc = await fetch(owner + key, internal=True)
+        return reply(status, ctype, body, "PEER-" + (xc or "UNKNOWN"), owner)
+    except Exception as e:
+        print(f"[{NAME}] pair {owner} injoignable ({e}), repli sur l'origin", flush=True)
+        return await serve_local(key, "HIT", "FALLBACK", owner)
+
+
+if __name__ == "__main__":
+    import uvicorn
+    print(f"[{NAME}] :{PORT} origin={ORIGIN} ttl={TTL}s membres={PEERS}", flush=True)
+    uvicorn.run(app, host="0.0.0.0", port=PORT)
