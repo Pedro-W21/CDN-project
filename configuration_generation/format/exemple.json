@@ -19,7 +19,7 @@
         {
             "ipv6_prefix":"2001:200:500::/64",
             "AS_number":120,
-            "routers":["R10", "R11"],
+            "routers":["R10", "R11", "S2"],
             "internal_routing":"OSPF",
             "connected_AS":[[111, "provider", {"R10":"2001:200:401::/64"}]],
             "loopback_prefix":"2001:200:510::/128"
@@ -80,7 +80,7 @@
         },
         {
             "hostname":"R11",
-            "links":[{"type":"Router", "hostname":"R10"}],
+            "links":[{"type":"Router", "hostname":"R10"},{"type":"Server", "hostname":"S2"}],
             "AS_number":120
         },
 
@@ -109,7 +109,13 @@
     "Les_non_routeurs":[
         {
             "hostname":"S1",
-            "image":"ghcr.io/hellt/network-multitool"
+            "image":"ghcr.io/hellt/network-multitool",
+            "set_ips":["2002:999:999::1/128", "2002:111:111::1/128"]
+        },
+        {
+            "hostname":"S2",
+            "image":"ghcr.io/hellt/network-multitool",
+            "set_ips":["2002:999:999::1/128", "2002:222:222::2/128"]
         }
     ]
 }

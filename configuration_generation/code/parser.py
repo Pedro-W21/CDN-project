@@ -74,5 +74,6 @@ def parse_intent_file(file_path: str) -> tuple[list[AS], list[Router]]:
                 for link in router.links:
                     if link["hostname"] == hostname:
                         linked_router = router.hostname
-            les_non_routers.append(NonRouter(hostname, linked_router, as_number, image, None))
+            set_ips = non_router.get("set_ips", None)
+            les_non_routers.append(NonRouter(hostname, linked_router, as_number, image, set_ips))
         return (les_as, les_routers, les_non_routers)
