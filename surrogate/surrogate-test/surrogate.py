@@ -1,16 +1,24 @@
-import os, time, hashlib
+import hashlib, os
 import httpx
 from fastapi import FastAPI, Request, Response
 
-ORIGIN = os.environ.get("ORIGIN", "http://192.168.3.2:8080").rstrip("/")
-MAX_BYTES = int(os.environ.get("CACHE_MAX_BYTES", str(5 * 1024 * 1024)))
-PORT   = int(os.environ.get("PORT", "8080"))
-NAME   = os.environ.get("NAME", os.uname().nodename)
+import socket
+from config import HTTP_PORT, IP_ORIGIN_SERVER, CLUSTERS, CACHE_MAX_BYTES, node_url
 
-SELF  = os.environ.get("SELF_URL", "").rstrip("/")
-PEERS = [p.strip().rstrip("/") for p in os.environ.get("PEERS", "").split(",") if p.strip()]
-if SELF and SELF not in PEERS:
-    PEERS.append(SELF)
+NAME = socket.gethostname()   # "s1", "s4"...
+
+def locate(name):
+    for cluster, members in CLUSTERS.items():
+        if name in members:
+            return cluster, members
+    raise SystemExit(f"{name} n'appartient à aucun cluster de config.py")
+
+CLUSTER, MEMBERS = locate(NAME)
+ORIGIN = node_url(IP_ORIGIN_SERVER)
+PEERS  = [node_url(ip) for ip in MEMBERS.values()]   # seulement MON cluster
+SELF   = node_url(MEMBERS[NAME])
+
+MAX_BYTES = int(os.environ.get("CACHE_MAX_BYTES", CACHE_MAX_BYTES))
 
 cache = {}  # clé -> (status, content-type, corps)
 cache_size = 0
@@ -65,6 +73,7 @@ def reply(status, ctype, body, xcache, owner):
             "X-Cache": xcache,
             "X-Surrogate": NAME,
             "X-Owner": owner or "-",
+            "X-Cluster": CLUSTER,
         },
     )
 
@@ -119,5 +128,5 @@ async def handle(request: Request, full_path: str):
 
 if __name__ == "__main__":
     import uvicorn
-    print(f"[{NAME}] :{PORT} origin={ORIGIN} cache={MAX_BYTES}o membres={PEERS}", flush=True)
-    uvicorn.run(app, host="0.0.0.0", port=PORT)
+    print(f"[{NAME}] :{HTTP_PORT} origin={ORIGIN} cache={MAX_BYTES}o membres={PEERS}", flush=True)
+    uvicorn.run(app, host="::", port=HTTP_PORT)
