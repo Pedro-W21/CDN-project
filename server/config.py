@@ -4,6 +4,8 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
+LOCAL_TESTING = True
+
 
 def image_path(name: str) -> Path:
     if not VALID_NAME.match(name):
@@ -21,7 +23,7 @@ PUSH_TIMEOUT = 5.0
 # Only simple names, so "../../etc/passwd" can't escape IMAGES_DIR
 VALID_NAME = re.compile(r"^[A-Za-z0-9_-]+$")
 
-IP_ORIGIN_SERVER = ipaddress.IPv6Address("2001:db8::1")
+IP_ORIGIN_SERVER = ipaddress.IPv6Address("2001:db8::5")
 
 IP_SURROGATES = {
     "riri": ipaddress.IPv6Address("2001:db8::2"),
@@ -33,3 +35,9 @@ IP_SURROGATES = {
 def node_url(ip: ipaddress.IPv6Address) -> str:
     # IPv6 literals must be wrapped in brackets inside a URL
     return f"http://[{ip}]:{HTTP_PORT}"
+
+
+IP_SERVICE = ipaddress.IPv6Address("2001:db8::1")
+URL_IMAGE_LIST = f"{node_url(IP_SERVICE)}/image"
+URL_IMAGE_GET = lambda image_name: f"{node_url(IP_SERVICE)}/image/{image_name}"
+URL_IMAGE_POST = lambda image_name: f"{node_url(IP_ORIGIN_SERVER)}/image/{image_name}"

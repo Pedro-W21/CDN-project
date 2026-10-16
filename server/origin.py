@@ -54,5 +54,4 @@ if __name__ == "__main__":
         f"{HTTP_PORT} origin={IP_ORIGIN_SERVER} surrogates={IP_SURROGATES}",
         flush=True,
     )
-    # uvicorn expects the host as a string, not an IPv6Address object
-    uvicorn.run(app, host="0.0.0.0", port=HTTP_PORT)
+    uvicorn.run(app, host="::", port=HTTP_PORT)
