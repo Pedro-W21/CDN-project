@@ -3,6 +3,10 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from config import IMAGES_DIR, VALID_NAME
 
 app = FastAPI()
@@ -53,3 +57,8 @@ async def delete_image(name: str):
     path.unlink()
 
     return {"image": name}
+
+if __name__ == "__main__":
+    import uvicorn
+    print(f"[{NAME}] :{PORT} origin={ORIGIN} ttl={TTL}s membres={PEERS}", flush=True)
+    uvicorn.run(app, host="0.0.0.0", port=PORT)
