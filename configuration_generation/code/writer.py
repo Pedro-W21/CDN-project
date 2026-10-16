@@ -104,7 +104,7 @@ multilink bundle-name authenticated
 !
 !
 !
-!
+{router.static_routes}
 !
 !
 !

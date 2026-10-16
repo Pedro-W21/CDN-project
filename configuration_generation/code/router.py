@@ -32,6 +32,7 @@ class Router:
         self.internal_routing_loopback_config = ""
         self.route_maps = {}
         self.used_route_maps = set()
+        self.static_routes = ""
 
 
     def __str__(self):
@@ -269,7 +270,11 @@ class Router:
                 elif voisin_ibgp in self.subnetworks_per_link.keys():
                     remote_ip = all_non_routers[voisin_ibgp].personal_ip
                     subnetwork = self.subnetworks_per_link[voisin_ibgp]
-                    config_address_family += f"  network {remote_ip}/{subnetwork.start_of_free_spots * 16}"
+                    config_address_family += f"  network {remote_ip}/{subnetwork.start_of_free_spots * 16}\n"
+                    interface = self.interface_per_link[voisin_ibgp]
+                    for set_ip in all_non_routers[voisin_ibgp].set_ips:
+                        # config_address_family += f"  network {set_ip}\n"
+                        self.static_routes += f"ipv6 route {set_ip} {interface}\n"
             config_neighbors_ebgp = ""
             for voisin_ebgp in self.voisins_ebgp:
                 if self.type_per_link_hostname[voisin_ebgp] == "Router":
@@ -284,7 +289,11 @@ class Router:
                 elif voisin_ibgp in self.subnetworks_per_link.keys():
                     remote_ip = all_non_routers[voisin_ebgp].personal_ip
                     subnetwork = self.subnetworks_per_link[voisin_ebgp]
-                    config_address_family += f"  network {remote_ip}/{subnetwork.start_of_free_spots * 16}"
+                    config_address_family += f"  network {remote_ip}/{subnetwork.start_of_free_spots * 16}\n"
+                    interface = self.interface_per_link[voisin_ibgp]
+                    for set_ip in all_non_routers[voisin_ebgp].set_ips:
+                        # config_address_family += f"  network {set_ip}\n"
+                        self.static_routes += f"ipv6 route {set_ip} {interface}\n"
             config_address_family += f"  network {self.loopback_address}/128\n"
             self.config_bgp = f"""
 router bgp {self.AS_number}
@@ -299,6 +308,7 @@ router bgp {self.AS_number}
  exit-address-family
  !
  address-family ipv6 unicast
+  redistribute static
 {config_address_family}
  exit-address-family
 !

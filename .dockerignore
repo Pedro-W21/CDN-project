@@ -1,0 +1,6 @@
+**/.venv
+**/__pycache__
+**/clab-*
+.git
+configuration_generation
+document
