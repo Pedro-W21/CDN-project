@@ -25,7 +25,6 @@ VALID_NAME = re.compile(r"^[A-Za-z0-9_-]+$")
 
 IP_ORIGIN_SERVER = ipaddress.IPv6Address("2001:db8::5")
 
-<<<<<<< HEAD
 CLUSTERS = {
     "paris": {
         "s1": ipaddress.IPv6Address("2001:db8:1::2"),
@@ -44,13 +43,6 @@ IP_SURROGATES = [ip for members in CLUSTERS.values() for ip in members.values()]
 
 CACHE_MAX_BYTES = 5 * 1024 * 1024  
 
-=======
-IP_SURROGATES = {
-    "riri": ipaddress.IPv6Address("2001:db8::2"),
-    "loulou": ipaddress.IPv6Address("2001:db8::3"),
-    "fifi": ipaddress.IPv6Address("2001:db8::4"),
-}
->>>>>>> 204c209b2faec883d6869d5064a516ef734a04a2
 
 
 def node_url(ip: ipaddress.IPv6Address) -> str:
