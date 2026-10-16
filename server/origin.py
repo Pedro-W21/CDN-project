@@ -1,17 +1,9 @@
-from pathlib import Path
-
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
-from config import IMAGES_DIR, VALID_NAME
+from config import HTTP_PORT, IMAGES_DIR, IP_ORIGIN_SERVER, IP_SURROGATES, image_path
 
 app = FastAPI()
-
-
-def image_path(name: str) -> Path:
-    if not VALID_NAME.match(name):
-        raise HTTPException(status_code=400, detail="invalid image name")
-    return IMAGES_DIR / f"{name}.jpg"
 
 
 @app.get("/image")
@@ -58,5 +50,9 @@ async def delete_image(name: str):
 if __name__ == "__main__":
     import uvicorn
 
-    print(f"[{NAME}] :{PORT} origin={ORIGIN} ttl={TTL}s membres={PEERS}", flush=True)
-    uvicorn.run(app, host="0.0.0.0", port=PORT)
+    print(
+        f"{HTTP_PORT} origin={IP_ORIGIN_SERVER} surrogates={IP_SURROGATES}",
+        flush=True,
+    )
+    # uvicorn expects the host as a string, not an IPv6Address object
+    uvicorn.run(app, host="0.0.0.0", port=HTTP_PORT)
