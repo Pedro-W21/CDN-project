@@ -1,26 +1,35 @@
+# consumer.py - v1.0
 import requests
 import time
 import hashlib
-import concurrent.futures
 
-def fetch_file(url, expected_hash=None):
+def test_single_request(url):
     """
-    Simule un client demandant un fichier au CDN et mesure la latence.
+    Envoie une requête GET simple, mesure la latence, 
+    le code HTTP et calcule un hash du contenu reçu.
     """
+    print(f"[v1.0] Envoi de la requête vers : {url}")
     start_time = time.time()
+    
     try:
         response = requests.get(url, timeout=5)
-        latency = (time.time() - start_time) * 1000  # Latence en millisecondes
-        status = response.status_code
+        duration = (time.time() - start_time) * 1000 # en millisecondes
+        
         content_hash = hashlib.md5(response.content).hexdigest()
         
-        print(f"[{status}] {url} | Latence: {latency:.2f}ms | Hash: {content_hash[:8]}")
+        print(f" -> Status: {response.status_code}")
+        print(f" -> Latence: {duration:.2f} ms")
+        print(f" -> Hash MD5: {content_hash[:8]}...")
         
         return {
-            "status": status,
-            "latency": latency,
+            "status": response.status_code,
+            "latency": duration,
             "hash": content_hash
         }
     except requests.exceptions.RequestException as e:
-        print(f"Erreur de connexion à {url}: {e}")
+        print(f" -> Erreur de connexion : {e}")
         return None
+
+if __name__ == "__main__":
+    # Test d'un fichier inexistant (Phase 0 / Phase 1)
+    test_single_request("http://localhost:8080/fichier_inexistant.mp4")
