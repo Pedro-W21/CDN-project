@@ -14,11 +14,24 @@ VALID_NAME = re.compile(r"^[A-Za-z0-9_-]+$")
 
 IP_ORIGIN_SERVER = ipaddress.IPv6Address("2001:db8::1")
 
-IP_SURROGATES = [
-    ipaddress.IPv6Address("2001:db8::2"),
-    ipaddress.IPv6Address("2001:db8::3"),
-    ipaddress.IPv6Address("2001:db8::4"),
-]
+CLUSTERS = {
+    "paris": {
+        "s1": ipaddress.IPv6Address("2001:db8:1::2"),
+        "s2": ipaddress.IPv6Address("2001:db8:1::3"),
+        "s3": ipaddress.IPv6Address("2001:db8:1::4"),
+    },
+    "lyon": {
+        "s4": ipaddress.IPv6Address("2001:db8:2::2"),
+        "s5": ipaddress.IPv6Address("2001:db8:2::3"),
+        "s6": ipaddress.IPv6Address("2001:db8:2::4"),
+    },
+}
+
+# Liste à plat de tous les surrogates (utile pour le producer : purge sur tous)
+IP_SURROGATES = [ip for members in CLUSTERS.values() for ip in members.values()]
+
+CACHE_MAX_BYTES = 5 * 1024 * 1024  
+
 
 
 def node_url(ip: ipaddress.IPv6Address) -> str:
