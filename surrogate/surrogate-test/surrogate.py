@@ -3,7 +3,7 @@ import httpx
 from fastapi import FastAPI, Request, Response
 
 ORIGIN = os.environ.get("ORIGIN", "http://192.168.3.2:8080").rstrip("/")
-TTL    = int(os.environ.get("TTL", "60"))
+MAX_BYTES = int(os.environ.get("CACHE_MAX_BYTES", str(5 * 1024 * 1024)))
 PORT   = int(os.environ.get("PORT", "8080"))
 NAME   = os.environ.get("NAME", os.uname().nodename)
 
@@ -12,10 +12,33 @@ PEERS = [p.strip().rstrip("/") for p in os.environ.get("PEERS", "").split(",") i
 if SELF and SELF not in PEERS:
     PEERS.append(SELF)
 
-cache = {}  # clé -> (expiration, status, content-type, corps)
+cache = {}  # clé -> (status, content-type, corps)
+cache_size = 0
+
+def cache_put(key, status, ctype, body):
+    global cache_size
+    size = len(body)
+
+    # Objet plus gros que tout le cache : on ne le stocke pas
+    if size > MAX_BYTES:
+        return
+
+    # Si la clé existe déjà (deux MISS simultanés), on retire l'ancienne version
+    old = cache.pop(key, None)
+    if old:
+        cache_size -= len(old[2])
+
+    # LRU : on évince les plus anciennes entrées jusqu'à avoir assez de place
+    while cache and cache_size + size > MAX_BYTES:
+        oldest = next(iter(cache))
+        cache_size -= len(cache.pop(oldest)[2])
+        print(f"[{NAME}] éviction LRU de {oldest}", flush=True)
+
+    cache[key] = (status, ctype, body)
+    cache_size += size
 
 app = FastAPI()
-client = httpx.AsyncClient(timeout=5, follow_redirects=False)
+client = httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0), follow_redirects=False)
 
 
 def owner_of(key: str) -> str:
@@ -47,10 +70,10 @@ def reply(status, ctype, body, xcache, owner):
 
 
 async def serve_local(key, hit_label, miss_label, owner=None):
-    now = time.time()
     entry = cache.get(key)
-    if entry and entry[0] > now:
-        return reply(entry[1], entry[2], entry[3], hit_label, owner or SELF)
+    if entry:
+        cache[key] = cache.pop(key)   # LRU : on remet l'entrée en fin de dict
+        return reply(entry[0], entry[1], entry[2], hit_label, owner or SELF)
 
     try:
         status, ctype, body, _ = await fetch(ORIGIN + key)
@@ -59,9 +82,17 @@ async def serve_local(key, hit_label, miss_label, owner=None):
                      "ERROR", owner or SELF)
 
     if status == 200:
-        cache[key] = (now + TTL, status, ctype, body)
+        cache_put(key, status, ctype, body)
     return reply(status, ctype, body, miss_label, owner or SELF)
 
+@app.delete("/purge/{full_path:path}")
+async def purge(full_path: str):
+    global cache_size
+    key = "/" + full_path
+    old = cache.pop(key, None)
+    if old:
+        cache_size -= len(old[2])
+    return {"purged": key, "surrogate": NAME, "found": old is not None}
 
 @app.get("/{full_path:path}")
 async def handle(request: Request, full_path: str):
@@ -88,5 +119,5 @@ async def handle(request: Request, full_path: str):
 
 if __name__ == "__main__":
     import uvicorn
-    print(f"[{NAME}] :{PORT} origin={ORIGIN} ttl={TTL}s membres={PEERS}", flush=True)
+    print(f"[{NAME}] :{PORT} origin={ORIGIN} cache={MAX_BYTES}o membres={PEERS}", flush=True)
     uvicorn.run(app, host="0.0.0.0", port=PORT)

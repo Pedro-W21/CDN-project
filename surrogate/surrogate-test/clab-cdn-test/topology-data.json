@@ -1,0 +1,176 @@
+{
+  "name": "cdn-test",
+  "type": "clab",
+  "clab": {
+    "config": {
+      "prefix": "clab",
+      "mgmt": {
+        "network": "cdn-mgmt",
+        "bridge": "br-0cd5ca3fcad1",
+        "ipv4-subnet": "172.30.30.0/24",
+        "ipv4-gw": "172.30.30.1",
+        "external-access": true
+      }
+    }
+  },
+  "ssh-pub-keys": [],
+  "nodes": {
+    "client": {
+      "index": "0",
+      "shortname": "client",
+      "longname": "clab-cdn-test-client",
+      "fqdn": "client.cdn-test.io",
+      "group": "",
+      "labdir": "/home/ptreutenaere/projects/CDN/CDN-project/surrogate/surrogate-test/clab-cdn-test/client",
+      "kind": "linux",
+      "image": "cdn-base:latest",
+      "mgmt-net": "",
+      "mgmt-intf": "",
+      "mgmt-ipv4-address": "172.30.30.100",
+      "mgmt-ipv4-prefix-length": 24,
+      "mgmt-ipv6-address": "",
+      "mgmt-ipv6-prefix-length": 0,
+      "mac-address": "",
+      "labels": {
+        "clab-mgmt-net-bridge": "br-0cd5ca3fcad1",
+        "clab-node-group": "",
+        "clab-node-kind": "linux",
+        "clab-node-lab-dir": "/home/ptreutenaere/projects/CDN/CDN-project/surrogate/surrogate-test/clab-cdn-test/client",
+        "clab-node-longname": "clab-cdn-test-client",
+        "clab-node-name": "client",
+        "clab-node-type": "",
+        "clab-owner": "ptreutenaere",
+        "clab-topo-file": "/home/ptreutenaere/projects/CDN/CDN-project/surrogate/surrogate-test/cdn-test.clab.yml",
+        "containerlab": "cdn-test"
+      },
+      "port-bindings": [
+      ]
+    },
+    "origin": {
+      "index": "1",
+      "shortname": "origin",
+      "longname": "clab-cdn-test-origin",
+      "fqdn": "origin.cdn-test.io",
+      "group": "",
+      "labdir": "/home/ptreutenaere/projects/CDN/CDN-project/surrogate/surrogate-test/clab-cdn-test/origin",
+      "kind": "linux",
+      "image": "cdn-base:latest",
+      "mgmt-net": "",
+      "mgmt-intf": "",
+      "mgmt-ipv4-address": "172.30.30.10",
+      "mgmt-ipv4-prefix-length": 24,
+      "mgmt-ipv6-address": "",
+      "mgmt-ipv6-prefix-length": 0,
+      "mac-address": "",
+      "labels": {
+        "clab-mgmt-net-bridge": "br-0cd5ca3fcad1",
+        "clab-node-group": "",
+        "clab-node-kind": "linux",
+        "clab-node-lab-dir": "/home/ptreutenaere/projects/CDN/CDN-project/surrogate/surrogate-test/clab-cdn-test/origin",
+        "clab-node-longname": "clab-cdn-test-origin",
+        "clab-node-name": "origin",
+        "clab-node-type": "",
+        "clab-owner": "ptreutenaere",
+        "clab-topo-file": "/home/ptreutenaere/projects/CDN/CDN-project/surrogate/surrogate-test/cdn-test.clab.yml",
+        "containerlab": "cdn-test"
+      },
+      "port-bindings": [
+      ]
+    },
+    "s1": {
+      "index": "2",
+      "shortname": "s1",
+      "longname": "clab-cdn-test-s1",
+      "fqdn": "s1.cdn-test.io",
+      "group": "",
+      "labdir": "/home/ptreutenaere/projects/CDN/CDN-project/surrogate/surrogate-test/clab-cdn-test/s1",
+      "kind": "linux",
+      "image": "cdn-base:latest",
+      "mgmt-net": "",
+      "mgmt-intf": "",
+      "mgmt-ipv4-address": "172.30.30.11",
+      "mgmt-ipv4-prefix-length": 24,
+      "mgmt-ipv6-address": "",
+      "mgmt-ipv6-prefix-length": 0,
+      "mac-address": "",
+      "labels": {
+        "clab-mgmt-net-bridge": "br-0cd5ca3fcad1",
+        "clab-node-group": "",
+        "clab-node-kind": "linux",
+        "clab-node-lab-dir": "/home/ptreutenaere/projects/CDN/CDN-project/surrogate/surrogate-test/clab-cdn-test/s1",
+        "clab-node-longname": "clab-cdn-test-s1",
+        "clab-node-name": "s1",
+        "clab-node-type": "",
+        "clab-owner": "ptreutenaere",
+        "clab-topo-file": "/home/ptreutenaere/projects/CDN/CDN-project/surrogate/surrogate-test/cdn-test.clab.yml",
+        "containerlab": "cdn-test"
+      },
+      "port-bindings": [
+      ]
+    },
+    "s2": {
+      "index": "3",
+      "shortname": "s2",
+      "longname": "clab-cdn-test-s2",
+      "fqdn": "s2.cdn-test.io",
+      "group": "",
+      "labdir": "/home/ptreutenaere/projects/CDN/CDN-project/surrogate/surrogate-test/clab-cdn-test/s2",
+      "kind": "linux",
+      "image": "cdn-base:latest",
+      "mgmt-net": "",
+      "mgmt-intf": "",
+      "mgmt-ipv4-address": "172.30.30.12",
+      "mgmt-ipv4-prefix-length": 24,
+      "mgmt-ipv6-address": "",
+      "mgmt-ipv6-prefix-length": 0,
+      "mac-address": "",
+      "labels": {
+        "clab-mgmt-net-bridge": "br-0cd5ca3fcad1",
+        "clab-node-group": "",
+        "clab-node-kind": "linux",
+        "clab-node-lab-dir": "/home/ptreutenaere/projects/CDN/CDN-project/surrogate/surrogate-test/clab-cdn-test/s2",
+        "clab-node-longname": "clab-cdn-test-s2",
+        "clab-node-name": "s2",
+        "clab-node-type": "",
+        "clab-owner": "ptreutenaere",
+        "clab-topo-file": "/home/ptreutenaere/projects/CDN/CDN-project/surrogate/surrogate-test/cdn-test.clab.yml",
+        "containerlab": "cdn-test"
+      },
+      "port-bindings": [
+      ]
+    },
+    "s3": {
+      "index": "4",
+      "shortname": "s3",
+      "longname": "clab-cdn-test-s3",
+      "fqdn": "s3.cdn-test.io",
+      "group": "",
+      "labdir": "/home/ptreutenaere/projects/CDN/CDN-project/surrogate/surrogate-test/clab-cdn-test/s3",
+      "kind": "linux",
+      "image": "cdn-base:latest",
+      "mgmt-net": "",
+      "mgmt-intf": "",
+      "mgmt-ipv4-address": "172.30.30.13",
+      "mgmt-ipv4-prefix-length": 24,
+      "mgmt-ipv6-address": "",
+      "mgmt-ipv6-prefix-length": 0,
+      "mac-address": "",
+      "labels": {
+        "clab-mgmt-net-bridge": "br-0cd5ca3fcad1",
+        "clab-node-group": "",
+        "clab-node-kind": "linux",
+        "clab-node-lab-dir": "/home/ptreutenaere/projects/CDN/CDN-project/surrogate/surrogate-test/clab-cdn-test/s3",
+        "clab-node-longname": "clab-cdn-test-s3",
+        "clab-node-name": "s3",
+        "clab-node-type": "",
+        "clab-owner": "ptreutenaere",
+        "clab-topo-file": "/home/ptreutenaere/projects/CDN/CDN-project/surrogate/surrogate-test/cdn-test.clab.yml",
+        "containerlab": "cdn-test"
+      },
+      "port-bindings": [
+      ]
+    }
+  },
+  "links": [
+  ]
+}

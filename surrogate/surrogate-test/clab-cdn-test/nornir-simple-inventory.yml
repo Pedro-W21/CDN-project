@@ -1,0 +1,26 @@
+---
+client:
+    username: 
+    password: 
+    platform: linux
+    hostname: 172.30.30.100
+origin:
+    username: 
+    password: 
+    platform: linux
+    hostname: 172.30.30.10
+s1:
+    username: 
+    password: 
+    platform: linux
+    hostname: 172.30.30.11
+s2:
+    username: 
+    password: 
+    platform: linux
+    hostname: 172.30.30.12
+s3:
+    username: 
+    password: 
+    platform: linux
+    hostname: 172.30.30.13
