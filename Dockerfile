@@ -8,7 +8,7 @@
 FROM python:3.13-slim AS base
 RUN apt-get update && apt-get install -y --no-install-recommends curl iproute2 \
     && rm -rf /var/lib/apt/lists/* \
-    && pip install --no-cache-dir fastapi "uvicorn[standard]" httpx python-multipart requests
+    && pip install --no-cache-dir fastapi "uvicorn[standard]" httpx python-multipart requests pillow
 WORKDIR /app
 COPY server/config.py .
 
