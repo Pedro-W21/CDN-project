@@ -12,7 +12,7 @@ PEERS = [p.strip().rstrip("/") for p in os.environ.get("PEERS", "").split(",") i
 if SELF and SELF not in PEERS:
     PEERS.append(SELF)
 
-cache = {}  # clé -> (expiration, status, content-type, corps)
+cache = {}  # clé -> (status, content-type, corps)
 cache_size = 0
 
 def cache_put(key, status, ctype, body):
@@ -28,17 +28,17 @@ def cache_put(key, status, ctype, body):
     if old:
         cache_size -= len(old[2])
 
-    # FIFO : on évince les plus anciennes entrées jusqu'à avoir assez de place
+    # LRU : on évince les plus anciennes entrées jusqu'à avoir assez de place
     while cache and cache_size + size > MAX_BYTES:
         oldest = next(iter(cache))
         cache_size -= len(cache.pop(oldest)[2])
-        print(f"[{NAME}] éviction FIFO de {oldest}", flush=True)
+        print(f"[{NAME}] éviction LRU de {oldest}", flush=True)
 
     cache[key] = (status, ctype, body)
     cache_size += size
 
 app = FastAPI()
-client = httpx.AsyncClient(timeout=5, follow_redirects=False)
+client = httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0), follow_redirects=False)
 
 
 def owner_of(key: str) -> str:
@@ -85,6 +85,14 @@ async def serve_local(key, hit_label, miss_label, owner=None):
         cache_put(key, status, ctype, body)
     return reply(status, ctype, body, miss_label, owner or SELF)
 
+@app.delete("/purge/{full_path:path}")
+async def purge(full_path: str):
+    global cache_size
+    key = "/" + full_path
+    old = cache.pop(key, None)
+    if old:
+        cache_size -= len(old[2])
+    return {"purged": key, "surrogate": NAME, "found": old is not None}
 
 @app.get("/{full_path:path}")
 async def handle(request: Request, full_path: str):
@@ -111,5 +119,5 @@ async def handle(request: Request, full_path: str):
 
 if __name__ == "__main__":
     import uvicorn
-    print(f"[{NAME}] :{PORT} origin={ORIGIN} ttl={TTL}s membres={PEERS}", flush=True)
+    print(f"[{NAME}] :{PORT} origin={ORIGIN} cache={MAX_BYTES}o membres={PEERS}", flush=True)
     uvicorn.run(app, host="0.0.0.0", port=PORT)

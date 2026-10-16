@@ -1,7 +1,7 @@
 name: cdn-test
 
 mgmt:
-  network: clab
+  network: cdn-mgmt
   ipv4-subnet: 172.30.30.0/24
 
 topology:
@@ -10,7 +10,10 @@ topology:
       kind: linux
       image: cdn-base:latest
       mgmt-ipv4: 172.30.30.10
-      cmd: sh -c "mkdir -p /www && cd /www && echo hello > index.html && head -c 200000 /dev/urandom > big.bin && python -m http.server 8080"
+      binds:
+        - ../../server/origin_server.py:/app/origin_server.py:ro
+        - ../../server/config.py:/app/config.py:ro
+      cmd: sh -c "cd /app && mkdir -p images && head -c 1000 /dev/urandom > images/404.jpg && uvicorn origin_server:app --host 0.0.0.0 --port 8000"
 
     s1:
       kind: linux
@@ -20,10 +23,11 @@ topology:
         - ./surrogate.py:/app/surrogate.py:ro
       env:
         NAME: s1
-        ORIGIN: http://172.30.30.10:8080
-        SELF_URL: http://172.30.30.11:8080
-        PEERS: http://172.30.30.11:8080,http://172.30.30.12:8080,http://172.30.30.13:8080
-        TTL: "60"
+        PORT: "8000"
+        ORIGIN: http://172.30.30.10:8000
+        SELF_URL: http://172.30.30.11:8000
+        PEERS: http://172.30.30.11:8000,http://172.30.30.12:8000,http://172.30.30.13:8000
+        CACHE_MAX_BYTES: "450000"
       cmd: python /app/surrogate.py
 
     s2:
@@ -34,10 +38,11 @@ topology:
         - ./surrogate.py:/app/surrogate.py:ro
       env:
         NAME: s2
-        ORIGIN: http://172.30.30.10:8080
-        SELF_URL: http://172.30.30.12:8080
-        PEERS: http://172.30.30.11:8080,http://172.30.30.12:8080,http://172.30.30.13:8080
-        TTL: "60"
+        PORT: "8000"
+        ORIGIN: http://172.30.30.10:8000
+        SELF_URL: http://172.30.30.12:8000
+        PEERS: http://172.30.30.11:8000,http://172.30.30.12:8000,http://172.30.30.13:8000
+        CACHE_MAX_BYTES: "450000"
       cmd: python /app/surrogate.py
 
     s3:
@@ -48,10 +53,11 @@ topology:
         - ./surrogate.py:/app/surrogate.py:ro
       env:
         NAME: s3
-        ORIGIN: http://172.30.30.10:8080
-        SELF_URL: http://172.30.30.13:8080
-        PEERS: http://172.30.30.11:8080,http://172.30.30.12:8080,http://172.30.30.13:8080
-        TTL: "60"
+        PORT: "8000"
+        ORIGIN: http://172.30.30.10:8000
+        SELF_URL: http://172.30.30.13:8000
+        PEERS: http://172.30.30.11:8000,http://172.30.30.12:8000,http://172.30.30.13:8000
+        CACHE_MAX_BYTES: "450000"
       cmd: python /app/surrogate.py
 
     client:
