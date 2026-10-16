@@ -53,3 +53,8 @@ async def delete_image(name: str):
     path.unlink()
 
     return {"image": name}
+
+if __name__ == "__main__":
+    import uvicorn
+    print(f"[{NAME}] :{PORT} origin={ORIGIN} ttl={TTL}s membres={PEERS}", flush=True)
+    uvicorn.run(app, host="0.0.0.0", port=PORT)
