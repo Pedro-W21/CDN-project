@@ -2,7 +2,9 @@ from time import sleep
 
 import requests
 
-from config import LOCAL_TESTING, URL_IMAGE_GET, URL_IMAGE_LIST
+from config import LOCAL_TESTING, STARTUP_TIMER, URL_IMAGE_GET, URL_IMAGE_LIST
+
+sleep(STARTUP_TIMER)
 
 while True:
     if LOCAL_TESTING:

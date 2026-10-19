@@ -22,9 +22,9 @@ COPY surrogate/surrogate-test/surrogate.py .
 CMD ["python", "surrogate.py"]
 
 FROM base AS consumer
-COPY client/consumer/consumer.py .
+COPY server/consumer.py .
 CMD ["python", "consumer.py"]
 
 FROM base AS producer
-COPY client/producer/producer.py .
+COPY server/producer.py .
 CMD ["python", "producer.py"]

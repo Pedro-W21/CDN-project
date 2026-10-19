@@ -1,7 +1,16 @@
+from time import sleep
+
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
-from config import HTTP_PORT, IMAGES_DIR, IP_ORIGIN_SERVER, IP_SURROGATES, image_path
+from config import (
+    HTTP_PORT,
+    IMAGES_DIR,
+    IP_ORIGIN_SERVER,
+    IP_SURROGATES,
+    STARTUP_TIMER,
+    image_path,
+)
 
 app = FastAPI()
 
@@ -49,6 +58,8 @@ async def delete_image(name: str):
 
 if __name__ == "__main__":
     import uvicorn
+
+    sleep(STARTUP_TIMER)
 
     print(
         f"{HTTP_PORT} origin={IP_ORIGIN_SERVER} surrogates={IP_SURROGATES}",
