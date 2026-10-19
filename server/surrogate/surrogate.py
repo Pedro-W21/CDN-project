@@ -52,8 +52,10 @@ def cache_put(key, status, ctype, body):
 
 
 app = FastAPI()
+
+transport = httpx.AsyncHTTPTransport(local_address=str(MEMBERS[NAME]))
 client = httpx.AsyncClient(
-    timeout=httpx.Timeout(5.0, connect=2.0), follow_redirects=False, trust_env=False
+    timeout=httpx.Timeout(5.0, connect=2.0), follow_redirects=False, trust_env=False, transport=transport
 )
 
 
