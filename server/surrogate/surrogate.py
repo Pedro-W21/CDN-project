@@ -1,11 +1,14 @@
-import hashlib, os
+import hashlib
+import os
+import socket
+
 import httpx
 from fastapi import FastAPI, Request, Response
 
-import socket
-from config import HTTP_PORT, IP_ORIGIN_SERVER, CLUSTERS, CACHE_MAX_BYTES, node_url
+from config import CACHE_MAX_BYTES, CLUSTERS, HTTP_PORT, IP_ORIGIN_SERVER, node_url
 
-NAME = socket.gethostname()   # "s1", "s4"...
+NAME = socket.gethostname()  # "s1", "s4"...
+
 
 def locate(name):
     for cluster, members in CLUSTERS.items():
@@ -13,15 +16,17 @@ def locate(name):
             return cluster, members
     raise SystemExit(f"{name} n'appartient à aucun cluster de config.py")
 
+
 CLUSTER, MEMBERS = locate(NAME)
 ORIGIN = node_url(IP_ORIGIN_SERVER)
-PEERS  = [node_url(ip) for ip in MEMBERS.values()]   # seulement MON cluster
-SELF   = node_url(MEMBERS[NAME])
+PEERS = [node_url(ip) for ip in MEMBERS.values()]  # seulement MON cluster
+SELF = node_url(MEMBERS[NAME])
 
 MAX_BYTES = int(os.environ.get("CACHE_MAX_BYTES", CACHE_MAX_BYTES))
 
 cache = {}  # clé -> (status, content-type, corps)
 cache_size = 0
+
 
 def cache_put(key, status, ctype, body):
     global cache_size
@@ -45,8 +50,11 @@ def cache_put(key, status, ctype, body):
     cache[key] = (status, ctype, body)
     cache_size += size
 
+
 app = FastAPI()
-client = httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0), follow_redirects=False, trust_env=False)
+client = httpx.AsyncClient(
+    timeout=httpx.Timeout(5.0, connect=2.0), follow_redirects=False, trust_env=False
+)
 
 
 def owner_of(key: str) -> str:
@@ -57,11 +65,13 @@ def owner_of(key: str) -> str:
 async def fetch(url: str, internal: bool = False):
     """GET url -> (statut, content-type, corps, x-cache). Lève une exception si injoignable."""
     headers = {"X-Internal": "1"} if internal else {}
-    r = await client.get(url, headers=headers)   # httpx ne lève pas sur 4xx/5xx
-    return (r.status_code,
-            r.headers.get("content-type", "application/octet-stream"),
-            r.content,
-            r.headers.get("x-cache", ""))
+    r = await client.get(url, headers=headers)  # httpx ne lève pas sur 4xx/5xx
+    return (
+        r.status_code,
+        r.headers.get("content-type", "application/octet-stream"),
+        r.content,
+        r.headers.get("x-cache", ""),
+    )
 
 
 def reply(status, ctype, body, xcache, owner):
@@ -81,18 +91,24 @@ def reply(status, ctype, body, xcache, owner):
 async def serve_local(key, hit_label, miss_label, owner=None):
     entry = cache.get(key)
     if entry:
-        cache[key] = cache.pop(key)   # LRU : on remet l'entrée en fin de dict
+        cache[key] = cache.pop(key)  # LRU : on remet l'entrée en fin de dict
         return reply(entry[0], entry[1], entry[2], hit_label, owner or SELF)
 
     try:
         status, ctype, body, _ = await fetch(ORIGIN + key)
     except Exception as e:
-        return reply(502, "text/plain", f"Origin unreachable: {e}\n".encode(),
-                     "ERROR", owner or SELF)
+        return reply(
+            502,
+            "text/plain",
+            f"Origin unreachable: {e}\n".encode(),
+            "ERROR",
+            owner or SELF,
+        )
 
     if status == 200:
         cache_put(key, status, ctype, body)
     return reply(status, ctype, body, miss_label, owner or SELF)
+
 
 @app.delete("/purge/{full_path:path}")
 async def purge(full_path: str):
@@ -102,6 +118,7 @@ async def purge(full_path: str):
     if old:
         cache_size -= len(old[2])
     return {"purged": key, "surrogate": NAME, "found": old is not None}
+
 
 @app.get("/{full_path:path}")
 async def handle(request: Request, full_path: str):
@@ -122,11 +139,17 @@ async def handle(request: Request, full_path: str):
         status, ctype, body, xc = await fetch(owner + key, internal=True)
         return reply(status, ctype, body, "PEER-" + (xc or "UNKNOWN"), owner)
     except Exception as e:
-        print(f"[{NAME}] pair {owner} injoignable ({e}), repli sur l'origin", flush=True)
+        print(
+            f"[{NAME}] pair {owner} injoignable ({e}), repli sur l'origin", flush=True
+        )
         return await serve_local(key, "HIT", "FALLBACK", owner)
 
 
 if __name__ == "__main__":
     import uvicorn
-    print(f"[{NAME}] :{HTTP_PORT} origin={ORIGIN} cache={MAX_BYTES}o membres={PEERS}", flush=True)
+
+    print(
+        f"[{NAME}] :{HTTP_PORT} origin={ORIGIN} cache={MAX_BYTES}o membres={PEERS}",
+        flush=True,
+    )
     uvicorn.run(app, host="::", port=HTTP_PORT)
