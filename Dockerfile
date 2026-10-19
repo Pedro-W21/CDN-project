@@ -18,7 +18,7 @@ COPY server/origin.py .
 CMD ["python", "origin.py"]
 
 FROM base AS surrogate
-COPY surrogate/surrogate-test/surrogate.py .
+COPY server/surrogate.py .
 CMD ["python", "surrogate.py"]
 
 FROM base AS consumer
