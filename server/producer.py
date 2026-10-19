@@ -1,11 +1,13 @@
 import io
 import random
-import time
+from time import sleep, time
 
 import requests
 from PIL import Image
 
-from config import LOCAL_TESTING, URL_IMAGE_POST
+from config import LOCAL_TESTING, STARTUP_TIMER, URL_IMAGE_POST
+
+sleep(STARTUP_TIMER)
 
 while True:
     image = Image.frombytes(
@@ -23,11 +25,11 @@ while True:
         )
     else:
         # Integer timestamp: a "." would be rejected by VALID_NAME in config.py
-        t = int(time.time())
+        t = int(time())
         response = requests.post(
             f"{URL_IMAGE_POST(f'noise{t}')}",
             files={"file": (f"noise{t}.jpg", buffer, "image/jpeg")},
         )
 
     print(response.status_code, response.text)
-    time.sleep(5)
+    sleep(5)
