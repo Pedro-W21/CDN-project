@@ -24,18 +24,19 @@ CACHE_MAX_BYTES = 5 * 1024 * 1024
 
 CLUSTERS = {
     "paris": {
-        "s1": ipaddress.IPv6Address("2001:db8:1::2"),
-        "s2": ipaddress.IPv6Address("2001:db8:1::3"),
-        "s3": ipaddress.IPv6Address("2001:db8:1::4"),
-        "s4": ipaddress.IPv6Address("2001:db8:1::5"),
+        "C1-S1": ipaddress.IPv6Address("2001:db8:1::2"),
+        "C1-S2": ipaddress.IPv6Address("2001:db8:1::3"),
+        "C1-S3": ipaddress.IPv6Address("2001:db8:1::4"),
+        "C1-S4": ipaddress.IPv6Address("2001:db8:1::5"),
     },
     "lyon": {
-        "s4": ipaddress.IPv6Address("2001:db8:2::2"),
-        "s5": ipaddress.IPv6Address("2001:db8:2::3"),
-        "s6": ipaddress.IPv6Address("2001:db8:2::4"),
-        "s7": ipaddress.IPv6Address("2001:db8:2::5"),
+        "C3-S1": ipaddress.IPv6Address("2001:db8:2::2"),
+        "C3-S2": ipaddress.IPv6Address("2001:db8:2::3"),
+        "C3-S3": ipaddress.IPv6Address("2001:db8:2::4"),
+        "C3-S4": ipaddress.IPv6Address("2001:db8:2::5"),
     },
 }
+
 # Liste à plat de tous les surrogates (utile pour le producer : purge sur tous)
 IP_SURROGATES = [ip for members in CLUSTERS.values() for ip in members.values()]
 IP_SERVICE = ipaddress.IPv6Address("2001:db8::1")
