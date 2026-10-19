@@ -303,24 +303,29 @@
         },
         {
             "hostname":"O1",
-            "image":"ghcr.io/hellt/network-multitool"
+            "image":"ghcr.io/hellt/network-multitool",
+            "set_ips":["2001:db8::5/80"]
         },
 
         {
             "hostname":"C1-S1",
-            "image":"ghcr.io/hellt/network-multitool"
+            "image":"ghcr.io/hellt/network-multitool",
+            "set_ips":["2001:db8::1/80", "2001:db8:1::2/80"]
         },
         {
             "hostname":"C1-S2",
-            "image":"ghcr.io/hellt/network-multitool"
+            "image":"ghcr.io/hellt/network-multitool",
+            "set_ips":["2001:db8::1/80", "2001:db8:1::3/80"]
         },
         {
             "hostname":"C1-S3",
-            "image":"ghcr.io/hellt/network-multitool"
+            "image":"ghcr.io/hellt/network-multitool",
+            "set_ips":["2001:db8::1/80", "2001:db8:1::4/80"]
         },
         {
             "hostname":"C1-S4",
-            "image":"ghcr.io/hellt/network-multitool"
+            "image":"ghcr.io/hellt/network-multitool",
+            "set_ips":["2001:db8::1/80", "2001:db8:1::5/80"]
         },
 
         {
@@ -342,19 +347,23 @@
         
         {
             "hostname":"C3-S1",
-            "image":"ghcr.io/hellt/network-multitool"
+            "image":"ghcr.io/hellt/network-multitool",
+            "set_ips":["2001:db8::1/80", "2001:db8:2::2/80"]
         },
         {
             "hostname":"C3-S2",
-            "image":"ghcr.io/hellt/network-multitool"
+            "image":"ghcr.io/hellt/network-multitool",
+            "set_ips":["2001:db8::1/80", "2001:db8:2::3/80"]
         },
         {
             "hostname":"C3-S3",
-            "image":"ghcr.io/hellt/network-multitool"
+            "image":"ghcr.io/hellt/network-multitool",
+            "set_ips":["2001:db8::1/80", "2001:db8:2::4/80"]
         },
         {
             "hostname":"C3-S4",
-            "image":"ghcr.io/hellt/network-multitool"
+            "image":"ghcr.io/hellt/network-multitool",
+            "set_ips":["2001:db8::1/80", "2001:db8:2::5/80"]
         },
         
         {
