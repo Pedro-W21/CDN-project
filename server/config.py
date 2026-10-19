@@ -49,7 +49,7 @@ def node_url(ip: ipaddress.IPv6Address) -> str:
 
 
 HTTP_PORT = 8000
-URL_IMAGE_LIST = f"{node_url(IP_SERVICE)}/image"
+URL_IMAGE_LIST = f"{node_url(IP_ORIGIN_SERVER)}/image"
 URL_IMAGE_GET = lambda image_name: f"{node_url(IP_SERVICE)}/image/{image_name}"
 URL_IMAGE_POST = lambda image_name: f"{node_url(IP_ORIGIN_SERVER)}/image/{image_name}"
 
