@@ -8,19 +8,34 @@ origin:
     username: 
     password: 
     platform: linux
-    hostname: 172.30.30.10
+    hostname: 172.30.30.5
 s1:
     username: 
     password: 
     platform: linux
-    hostname: 172.30.30.11
+    hostname: 172.30.30.12
 s2:
     username: 
     password: 
     platform: linux
-    hostname: 172.30.30.12
+    hostname: 172.30.30.13
 s3:
     username: 
     password: 
     platform: linux
-    hostname: 172.30.30.13
+    hostname: 172.30.30.14
+s4:
+    username: 
+    password: 
+    platform: linux
+    hostname: 172.30.30.22
+s5:
+    username: 
+    password: 
+    platform: linux
+    hostname: 172.30.30.23
+s6:
+    username: 
+    password: 
+    platform: linux
+    hostname: 172.30.30.24

@@ -46,7 +46,7 @@ def cache_put(key, status, ctype, body):
     cache_size += size
 
 app = FastAPI()
-client = httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0), follow_redirects=False)
+client = httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0), follow_redirects=False, trust_env=False)
 
 
 def owner_of(key: str) -> str:

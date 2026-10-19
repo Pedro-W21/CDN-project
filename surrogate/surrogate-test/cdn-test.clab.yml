@@ -1,67 +1,101 @@
 name: cdn-test
 
+# Toutes les adresses de config.py (2001:db8::/32) sont placees sur le reseau de
+# management : tous les noeuds sont sur le meme segment, donc pas de routage a configurer.
 mgmt:
   network: cdn-mgmt
   ipv4-subnet: 172.30.30.0/24
+  ipv6-subnet: "2001:db8::/32"
 
 topology:
   nodes:
     origin:
       kind: linux
       image: cdn-base:latest
-      mgmt-ipv4: 172.30.30.10
+      mgmt-ipv4: 172.30.30.5
+      mgmt-ipv6: "2001:db8::5"
       binds:
-        - ../../server/origin_server.py:/app/origin_server.py:ro
+        - ../../server/origin.py:/app/origin.py:ro
         - ../../server/config.py:/app/config.py:ro
-      cmd: sh -c "cd /app && mkdir -p images && head -c 1000 /dev/urandom > images/404.jpg && uvicorn origin_server:app --host 0.0.0.0 --port 8000"
+      cmd: 'sh -c "cd /app && mkdir -p images && head -c 1000 /dev/urandom > images/404.jpg && uvicorn origin:app --host :: --port 8000"'
 
+    # ---------------- cluster paris ----------------
     s1:
       kind: linux
       image: cdn-base:latest
-      mgmt-ipv4: 172.30.30.11
+      mgmt-ipv4: 172.30.30.12
+      mgmt-ipv6: "2001:db8:1::2"
       binds:
         - ./surrogate.py:/app/surrogate.py:ro
+        - ../../server/config.py:/app/config.py:ro
       env:
-        NAME: s1
-        PORT: "8000"
-        ORIGIN: http://172.30.30.10:8000
-        SELF_URL: http://172.30.30.11:8000
-        PEERS: http://172.30.30.11:8000,http://172.30.30.12:8000,http://172.30.30.13:8000
         CACHE_MAX_BYTES: "450000"
-      cmd: python /app/surrogate.py
+      cmd: 'sh -c "cd /app && python surrogate.py"'
 
     s2:
       kind: linux
       image: cdn-base:latest
-      mgmt-ipv4: 172.30.30.12
+      mgmt-ipv4: 172.30.30.13
+      mgmt-ipv6: "2001:db8:1::3"
       binds:
         - ./surrogate.py:/app/surrogate.py:ro
+        - ../../server/config.py:/app/config.py:ro
       env:
-        NAME: s2
-        PORT: "8000"
-        ORIGIN: http://172.30.30.10:8000
-        SELF_URL: http://172.30.30.12:8000
-        PEERS: http://172.30.30.11:8000,http://172.30.30.12:8000,http://172.30.30.13:8000
         CACHE_MAX_BYTES: "450000"
-      cmd: python /app/surrogate.py
+      cmd: 'sh -c "cd /app && python surrogate.py"'
 
     s3:
       kind: linux
       image: cdn-base:latest
-      mgmt-ipv4: 172.30.30.13
+      mgmt-ipv4: 172.30.30.14
+      mgmt-ipv6: "2001:db8:1::4"
       binds:
         - ./surrogate.py:/app/surrogate.py:ro
+        - ../../server/config.py:/app/config.py:ro
       env:
-        NAME: s3
-        PORT: "8000"
-        ORIGIN: http://172.30.30.10:8000
-        SELF_URL: http://172.30.30.13:8000
-        PEERS: http://172.30.30.11:8000,http://172.30.30.12:8000,http://172.30.30.13:8000
         CACHE_MAX_BYTES: "450000"
-      cmd: python /app/surrogate.py
+      cmd: 'sh -c "cd /app && python surrogate.py"'
+
+    # ---------------- cluster lyon ----------------
+    s4:
+      kind: linux
+      image: cdn-base:latest
+      mgmt-ipv4: 172.30.30.22
+      mgmt-ipv6: "2001:db8:2::2"
+      binds:
+        - ./surrogate.py:/app/surrogate.py:ro
+        - ../../server/config.py:/app/config.py:ro
+      env:
+        CACHE_MAX_BYTES: "450000"
+      cmd: 'sh -c "cd /app && python surrogate.py"'
+
+    s5:
+      kind: linux
+      image: cdn-base:latest
+      mgmt-ipv4: 172.30.30.23
+      mgmt-ipv6: "2001:db8:2::3"
+      binds:
+        - ./surrogate.py:/app/surrogate.py:ro
+        - ../../server/config.py:/app/config.py:ro
+      env:
+        CACHE_MAX_BYTES: "450000"
+      cmd: 'sh -c "cd /app && python surrogate.py"'
+
+    s6:
+      kind: linux
+      image: cdn-base:latest
+      mgmt-ipv4: 172.30.30.24
+      mgmt-ipv6: "2001:db8:2::4"
+      binds:
+        - ./surrogate.py:/app/surrogate.py:ro
+        - ../../server/config.py:/app/config.py:ro
+      env:
+        CACHE_MAX_BYTES: "450000"
+      cmd: 'sh -c "cd /app && python surrogate.py"'
 
     client:
       kind: linux
       image: cdn-base:latest
       mgmt-ipv4: 172.30.30.100
-      cmd: sleep infinity
+      mgmt-ipv6: "2001:db8::100"
+      cmd: 'sleep infinity'
