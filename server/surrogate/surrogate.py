@@ -19,6 +19,7 @@ MEMBERS = [
 CLUSTER, MEMBERS = get_members(NAME)
 URL_PEERS = [node_url(ip) for ip in MEMBERS.values()]  # seulement MON cluster
 URL_SELF = node_url(MEMBERS[NAME])
+PEER_NAMES = {node_url(ip): name for name, ip in MEMBERS.items()}
 
 MAX_BYTES = int(os.environ.get("CACHE_MAX_BYTES", CACHE_MAX_BYTES))
 
@@ -68,6 +69,10 @@ def owner_of(key: str) -> str:
     return max(URL_PEERS, key=lambda p: hashlib.sha256((p + key).encode()).digest())
 
 
+def owner_name(owner):
+    return PEER_NAMES.get(owner, owner or "-")
+
+
 async def fetch(url: str, internal: bool = False):
     """GET url -> (statut, content-type, corps, x-cache). Lève une exception si injoignable."""
     headers = {"X-Internal": "1"} if internal else {}
@@ -88,7 +93,7 @@ def reply(status, ctype, body, xcache, owner):
         headers={
             "X-Cache": xcache,
             "X-Surrogate": NAME,
-            "X-Owner": owner or "-",
+            "X-Owner": owner_name(owner),
             "X-Cluster": CLUSTER,
         },
     )
