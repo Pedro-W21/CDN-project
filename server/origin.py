@@ -1,4 +1,5 @@
-from time import sleep
+import os
+from time import sleep, time_ns
 
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import FileResponse
@@ -15,6 +16,13 @@ from config import (
 app = FastAPI()
 
 
+def get_real_name(name: str):
+    if os.access(IMAGES_DIR / name, 1):
+        return name
+    else:
+        return name + str(time_ns())
+
+
 @app.get("/image")
 def list_images():
     return sorted(p.stem for p in IMAGES_DIR.glob("*.jpg") if p.stem != "404")
@@ -28,20 +36,26 @@ def get_image(name: str):
         return FileResponse(
             IMAGES_DIR / "404.jpg", media_type="image/jpeg", status_code=404
         )
+    print("Surrogate GET /image/", name)
     return FileResponse(path, media_type="image/jpeg")
 
 
 @app.post("/image/{name}", status_code=201)
 async def upload_image(name: str, file: UploadFile):
     """Called by the producer: store the image. Surrogates fetch it later with a GET."""
-    path = image_path(name)
+    real_name = get_real_name(name)
+    if name == real_name:
+        await delete_image(name)
+
     if file.content_type != "image/jpeg":
         raise HTTPException(status_code=415, detail="only image/jpeg is supported")
 
     content = await file.read()
+    path = image_path(real_name)
     path.write_bytes(content)
 
-    return {"image": name}
+    print("Producer POST /image/", real_name)
+    return {"image": real_name}
 
 
 @app.delete("/image/{name}")
@@ -53,6 +67,7 @@ async def delete_image(name: str):
 
     path.unlink()
 
+    print("Producer DELETE /image/", name)
     return {"image": name}
 
 
