@@ -92,7 +92,7 @@
         {
             "ipv6_prefix":"2001:2100::/64",
             "AS_number":13000,
-            "routers":["R4001", "Consumer1", "Consumer2"],
+            "routers":["R4001", "Consumer1"],
             "internal_routing":"OSPF",
             "connected_AS":[[1000, "provider", {"R4001":"2001:2001::/64"}]],
             "loopback_prefix":"2001:2110::/128"
@@ -100,7 +100,7 @@
         {
             "ipv6_prefix":"2001:2300::/64",
             "AS_number":14000,
-            "routers":["R5001", "Consumer3", "Consumer4"],
+            "routers":["R5001", "Consumer2"],
             "internal_routing":"OSPF",
             "connected_AS":[[1200, "provider", {"R5001":"2001:2201::/64"}]],
             "loopback_prefix":"2001:2310::/128"
@@ -259,12 +259,12 @@
 
         {
             "hostname":"R4001",
-            "links":[{"type":"Router", "hostname":"R104"}, {"type":"Consumer Client", "hostname":"Consumer1"}, {"type":"Surrogate", "hostname":"Consumer2"}],
+            "links":[{"type":"Router", "hostname":"R104"}, {"type":"Consumer Client", "hostname":"Consumer1"}],
             "AS_number":13000
         },
         {
             "hostname":"R5001",
-            "links":[{"type":"Router", "hostname":"R304"}, {"type":"Consumer Client", "hostname":"Consumer3"}, {"type":"Surrogate", "hostname":"Consumer4"}],
+            "links":[{"type":"Router", "hostname":"R304"}, {"type":"Consumer Client", "hostname":"Consumer2"}],
             "AS_number":14000
         }
 
@@ -291,32 +291,16 @@
             "image":"cdn-surrogate",
             "set_ips":["2001:db8::1/128", "2001:db8:1::3/128"]
         },
-        {
-            "hostname":"C1-S3",
-            "image":"cdn-surrogate",
-            "set_ips":["2001:db8::1/128", "2001:db8:1::4/128"]
-        },
-        {
-            "hostname":"C1-S4",
-            "image":"cdn-surrogate",
-            "set_ips":["2001:db8::1/128", "2001:db8:1::5/128"]
-        },
 
         {
             "hostname":"C2-S1",
-            "image":"ghcr.io/hellt/network-multitool"
+            "image":"ghcr.io/hellt/network-multitool",
+            "set_ips":["2001:db8::1/128", "2001:db8:1::4/128"]
         },
         {
             "hostname":"C2-S2",
-            "image":"ghcr.io/hellt/network-multitool"
-        },
-        {
-            "hostname":"C2-S3",
-            "image":"ghcr.io/hellt/network-multitool"
-        },
-        {
-            "hostname":"C2-S4",
-            "image":"ghcr.io/hellt/network-multitool"
+            "image":"ghcr.io/hellt/network-multitool",
+            "set_ips":["2001:db8::1/128", "2001:db8:1::5/128"]
         },
         
         {
@@ -329,16 +313,6 @@
             "image":"cdn-surrogate",
             "set_ips":["2001:db8::1/128", "2001:db8:2::3/128"]
         },
-        {
-            "hostname":"C3-S3",
-            "image":"cdn-surrogate",
-            "set_ips":["2001:db8::1/128", "2001:db8:2::4/128"]
-        },
-        {
-            "hostname":"C3-S4",
-            "image":"cdn-surrogate",
-            "set_ips":["2001:db8::1/128", "2001:db8:2::5/128"]
-        },
         
         {
             "hostname":"Consumer1",
@@ -346,14 +320,6 @@
         },
         {
             "hostname":"Consumer2",
-            "image":"cdn-consumer"
-        },
-        {
-            "hostname":"Consumer3",
-            "image":"cdn-consumer"
-        },
-        {
-            "hostname":"Consumer4",
             "image":"cdn-consumer"
         }
         
