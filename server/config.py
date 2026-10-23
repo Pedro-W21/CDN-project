@@ -30,17 +30,17 @@ CACHE_MAX_BYTES = 5 * 1024 * 1024
 
 
 CLUSTERS = {
-    "paris": {
+    "Paris": {
         "C1-S1": ipaddress.IPv6Address("2001:db8:1::2"),
         "C1-S2": ipaddress.IPv6Address("2001:db8:1::3"),
-        "C1-S3": ipaddress.IPv6Address("2001:db8:1::4"),
-        "C1-S4": ipaddress.IPv6Address("2001:db8:1::5"),
     },
-    "lyon": {
+    "Marseille": {
+        "C2-S1": ipaddress.IPv6Address("2001:db8:1::4"),
+        "C2-S2": ipaddress.IPv6Address("2001:db8:1::5"),
+    },
+    "Lyon": {
         "C3-S1": ipaddress.IPv6Address("2001:db8:2::2"),
         "C3-S2": ipaddress.IPv6Address("2001:db8:2::3"),
-        "C3-S3": ipaddress.IPv6Address("2001:db8:2::4"),
-        "C3-S4": ipaddress.IPv6Address("2001:db8:2::5"),
     },
 }
 
