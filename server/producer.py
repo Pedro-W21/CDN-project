@@ -1,7 +1,7 @@
 import os
 from time import sleep
 import requests
-from config import LOCAL_TESTING, HTTP_PORT, IP_ORIGIN_SERVER, IP_SURROGATES, node_url
+from config import LOCAL_TESTING, HTTP_PORT, IP_ORIGIN_SERVER, node_url
 
 # Dossier contenant les assets locaux du producteur
 ASSETS_DIR = "assets"
@@ -12,27 +12,6 @@ def get_origin_url():
         return f"http://localhost:{HTTP_PORT}"
     else:
         return node_url(IP_ORIGIN_SERVER)
-
-def get_surrogate_urls():
-    if LOCAL_TESTING:
-        # En test local Docker Compose, on liste les ports des surrogates
-        return ["http://localhost:8081", "http://localhost:8082"]
-    else:
-        return [node_url(ip) for ip in IP_SURROGATES.values()]
-
-def purge_surrogates(image_path_str):
-    """
-    Envoie une requête de purge à chaque surrogate pour s'assurer 
-    qu'ils ne servent plus l'ancienne version mise en cache.
-    """
-    surrogates = get_surrogate_urls()
-    for s_url in surrogates:
-        purge_url = f"{s_url}/purge{image_path_str}"
-        try:
-            res = requests.delete(purge_url, timeout=3)
-            print(f"[Producer] Purge envoyée à {purge_url} -> Status: {res.status_code}", flush=True)
-        except Exception as e:
-            print(f"[Producer] Échec de la purge vers {s_url}: {e}", flush=True)
 
 def run_producer():
     origin_url = get_origin_url()
@@ -59,10 +38,6 @@ def run_producer():
                 timeout=5
             )
             print(f"[Producer] POST /{IMAGE_NAME} -> Status: {response.status_code} | {response.text}", flush=True)
-
-            if response.status_code in [200, 201]:
-                # Étape indispensable : purger les caches des surrogates après la mise à jour
-                purge_surrogates(f"/image/{IMAGE_NAME}")
 
         except requests.exceptions.RequestException as e:
             print(f"[Producer] Erreur de connexion vers l'origine : {e}", flush=True)
