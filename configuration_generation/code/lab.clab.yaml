@@ -1,0 +1,597 @@
+
+name: default-cdn-lab
+
+topology:
+    nodes:
+        
+        R1:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R1/daemons:/etc/frr/daemons
+                - routers/R1/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R2:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R2/daemons:/etc/frr/daemons
+                - routers/R2/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R3:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R3/daemons:/etc/frr/daemons
+                - routers/R3/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R4:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R4/daemons:/etc/frr/daemons
+                - routers/R4/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R5:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R5/daemons:/etc/frr/daemons
+                - routers/R5/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R11:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R11/daemons:/etc/frr/daemons
+                - routers/R11/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R12:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R12/daemons:/etc/frr/daemons
+                - routers/R12/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R13:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R13/daemons:/etc/frr/daemons
+                - routers/R13/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R14:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R14/daemons:/etc/frr/daemons
+                - routers/R14/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R15:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R15/daemons:/etc/frr/daemons
+                - routers/R15/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R21:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R21/daemons:/etc/frr/daemons
+                - routers/R21/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R31:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R31/daemons:/etc/frr/daemons
+                - routers/R31/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R101:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R101/daemons:/etc/frr/daemons
+                - routers/R101/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R102:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R102/daemons:/etc/frr/daemons
+                - routers/R102/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R103:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R103/daemons:/etc/frr/daemons
+                - routers/R103/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R104:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R104/daemons:/etc/frr/daemons
+                - routers/R104/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R105:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R105/daemons:/etc/frr/daemons
+                - routers/R105/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R201:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R201/daemons:/etc/frr/daemons
+                - routers/R201/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R202:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R202/daemons:/etc/frr/daemons
+                - routers/R202/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R203:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R203/daemons:/etc/frr/daemons
+                - routers/R203/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R204:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R204/daemons:/etc/frr/daemons
+                - routers/R204/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R205:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R205/daemons:/etc/frr/daemons
+                - routers/R205/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R301:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R301/daemons:/etc/frr/daemons
+                - routers/R301/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R302:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R302/daemons:/etc/frr/daemons
+                - routers/R302/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R303:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R303/daemons:/etc/frr/daemons
+                - routers/R303/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R304:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R304/daemons:/etc/frr/daemons
+                - routers/R304/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R305:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R305/daemons:/etc/frr/daemons
+                - routers/R305/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R1001:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R1001/daemons:/etc/frr/daemons
+                - routers/R1001/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R2001:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R2001/daemons:/etc/frr/daemons
+                - routers/R2001/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R3001:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R3001/daemons:/etc/frr/daemons
+                - routers/R3001/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R4001:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R4001/daemons:/etc/frr/daemons
+                - routers/R4001/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        R5001:
+            kind: linux
+            image: quay.io/frrouting/frr:10.7.1
+            binds:
+                - routers/R5001/daemons:/etc/frr/daemons
+                - routers/R5001/frr.conf:/etc/frr/frr.conf
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+
+        P1:
+            kind: linux
+            image: cdn-producer
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:500::1:0:0:2/80 dev eth1
+                - ip -6 route replace default via 2001:500::1:0:0:1 dev eth1
+
+        O1:
+            kind: linux
+            image: cdn-origin
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:700::1:0:0:2/80 dev eth1
+                - ip -6 addr add 2001:db8::5/80 dev eth1
+                - ip -6 route replace default via 2001:700::1:0:0:1 dev eth1
+
+        C1-S1:
+            kind: linux
+            image: cdn-surrogate
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:1500::1:0:0:2/80 dev eth1
+                - ip -6 addr add 2001:db8::1/80 dev eth1
+                - ip -6 addr add 2001:db8:1::2/80 dev eth1
+                - ip -6 route replace default via 2001:1500::1:0:0:1 dev eth1
+
+        C1-S2:
+            kind: linux
+            image: cdn-surrogate
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:1500::2:0:0:2/80 dev eth1
+                - ip -6 addr add 2001:db8::1/80 dev eth1
+                - ip -6 addr add 2001:db8:1::3/80 dev eth1
+                - ip -6 route replace default via 2001:1500::2:0:0:1 dev eth1
+
+        C1-S3:
+            kind: linux
+            image: cdn-surrogate
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:1500::3:0:0:2/80 dev eth1
+                - ip -6 addr add 2001:db8::1/80 dev eth1
+                - ip -6 addr add 2001:db8:1::4/80 dev eth1
+                - ip -6 route replace default via 2001:1500::3:0:0:1 dev eth1
+
+        C1-S4:
+            kind: linux
+            image: cdn-surrogate
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:1500::4:0:0:2/80 dev eth1
+                - ip -6 addr add 2001:db8::1/80 dev eth1
+                - ip -6 addr add 2001:db8:1::5/80 dev eth1
+                - ip -6 route replace default via 2001:1500::4:0:0:1 dev eth1
+
+        C2-S1:
+            kind: linux
+            image: ghcr.io/hellt/network-multitool
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:1700::1:0:0:2/80 dev eth1
+                - ip -6 route replace default via 2001:1700::1:0:0:1 dev eth1
+
+        C2-S2:
+            kind: linux
+            image: ghcr.io/hellt/network-multitool
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:1700::2:0:0:2/80 dev eth1
+                - ip -6 route replace default via 2001:1700::2:0:0:1 dev eth1
+
+        C2-S3:
+            kind: linux
+            image: ghcr.io/hellt/network-multitool
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:1700::3:0:0:2/80 dev eth1
+                - ip -6 route replace default via 2001:1700::3:0:0:1 dev eth1
+
+        C2-S4:
+            kind: linux
+            image: ghcr.io/hellt/network-multitool
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:1700::4:0:0:2/80 dev eth1
+                - ip -6 route replace default via 2001:1700::4:0:0:1 dev eth1
+
+        C3-S1:
+            kind: linux
+            image: cdn-surrogate
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:1900::1:0:0:2/80 dev eth1
+                - ip -6 addr add 2001:db8::1/80 dev eth1
+                - ip -6 addr add 2001:db8:2::2/80 dev eth1
+                - ip -6 route replace default via 2001:1900::1:0:0:1 dev eth1
+
+        C3-S2:
+            kind: linux
+            image: cdn-surrogate
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:1900::2:0:0:2/80 dev eth1
+                - ip -6 addr add 2001:db8::1/80 dev eth1
+                - ip -6 addr add 2001:db8:2::3/80 dev eth1
+                - ip -6 route replace default via 2001:1900::2:0:0:1 dev eth1
+
+        C3-S3:
+            kind: linux
+            image: cdn-surrogate
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:1900::3:0:0:2/80 dev eth1
+                - ip -6 addr add 2001:db8::1/80 dev eth1
+                - ip -6 addr add 2001:db8:2::4/80 dev eth1
+                - ip -6 route replace default via 2001:1900::3:0:0:1 dev eth1
+
+        C3-S4:
+            kind: linux
+            image: cdn-surrogate
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:1900::4:0:0:2/80 dev eth1
+                - ip -6 addr add 2001:db8::1/80 dev eth1
+                - ip -6 addr add 2001:db8:2::5/80 dev eth1
+                - ip -6 route replace default via 2001:1900::4:0:0:1 dev eth1
+
+        Consumer1:
+            kind: linux
+            image: cdn-consumer
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:2100::1:0:0:2/80 dev eth1
+                - ip -6 route replace default via 2001:2100::1:0:0:1 dev eth1
+
+        Consumer2:
+            kind: linux
+            image: cdn-consumer
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:2100::2:0:0:2/80 dev eth1
+                - ip -6 route replace default via 2001:2100::2:0:0:1 dev eth1
+
+        Consumer3:
+            kind: linux
+            image: cdn-consumer
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:2300::1:0:0:2/80 dev eth1
+                - ip -6 route replace default via 2001:2300::1:0:0:1 dev eth1
+
+        Consumer4:
+            kind: linux
+            image: cdn-consumer
+            sysctls:
+                net.ipv6.conf.all.forwarding: 1
+                net.ipv6.conf.default.forwarding: 1
+            exec:
+                - ip -6 addr add 2001:2300::2:0:0:2/80 dev eth1
+                - ip -6 route replace default via 2001:2300::2:0:0:1 dev eth1
+
+  
+    links:
+        
+        - endpoints: ["R1:eth1", "R2:eth1"]
+        - endpoints: ["R1:eth2", "R4:eth1"]
+        - endpoints: ["R1:eth3", "R5:eth1"]
+        - endpoints: ["R1:eth4", "R11:eth4"]
+        - endpoints: ["R2:eth2", "R3:eth1"]
+        - endpoints: ["R2:eth3", "R5:eth2"]
+        - endpoints: ["R2:eth4", "R302:eth4"]
+        - endpoints: ["R3:eth2", "R4:eth2"]
+        - endpoints: ["R3:eth3", "R5:eth3"]
+        - endpoints: ["R3:eth4", "R31:eth1"]
+        - endpoints: ["R4:eth3", "R5:eth4"]
+        - endpoints: ["R4:eth4", "R102:eth4"]
+        - endpoints: ["R11:eth1", "R12:eth1"]
+        - endpoints: ["R11:eth2", "R14:eth1"]
+        - endpoints: ["R11:eth3", "R15:eth1"]
+        - endpoints: ["R12:eth2", "R13:eth1"]
+        - endpoints: ["R12:eth3", "R15:eth2"]
+        - endpoints: ["R12:eth4", "R21:eth1"]
+        - endpoints: ["R13:eth2", "R14:eth2"]
+        - endpoints: ["R13:eth3", "R15:eth3"]
+        - endpoints: ["R13:eth4", "R101:eth4"]
+        - endpoints: ["R14:eth3", "R15:eth4"]
+        - endpoints: ["R21:eth2", "P1:eth1"]
+        - endpoints: ["R31:eth2", "O1:eth1"]
+        - endpoints: ["R101:eth1", "R102:eth1"]
+        - endpoints: ["R101:eth2", "R104:eth1"]
+        - endpoints: ["R101:eth3", "R105:eth1"]
+        - endpoints: ["R101:eth5", "R1001:eth1"]
+        - endpoints: ["R102:eth2", "R103:eth1"]
+        - endpoints: ["R102:eth3", "R105:eth2"]
+        - endpoints: ["R103:eth2", "R104:eth2"]
+        - endpoints: ["R103:eth3", "R105:eth3"]
+        - endpoints: ["R103:eth4", "R201:eth4"]
+        - endpoints: ["R104:eth3", "R105:eth4"]
+        - endpoints: ["R104:eth4", "R4001:eth1"]
+        - endpoints: ["R201:eth1", "R202:eth1"]
+        - endpoints: ["R201:eth2", "R204:eth1"]
+        - endpoints: ["R201:eth3", "R205:eth1"]
+        - endpoints: ["R202:eth2", "R203:eth1"]
+        - endpoints: ["R202:eth3", "R205:eth2"]
+        - endpoints: ["R203:eth2", "R204:eth2"]
+        - endpoints: ["R203:eth3", "R205:eth3"]
+        - endpoints: ["R203:eth4", "R301:eth4"]
+        - endpoints: ["R204:eth3", "R205:eth4"]
+        - endpoints: ["R204:eth4", "R2001:eth1"]
+        - endpoints: ["R301:eth1", "R302:eth1"]
+        - endpoints: ["R301:eth2", "R304:eth1"]
+        - endpoints: ["R301:eth3", "R305:eth1"]
+        - endpoints: ["R302:eth2", "R303:eth1"]
+        - endpoints: ["R302:eth3", "R305:eth2"]
+        - endpoints: ["R303:eth2", "R304:eth2"]
+        - endpoints: ["R303:eth3", "R305:eth3"]
+        - endpoints: ["R303:eth4", "R3001:eth1"]
+        - endpoints: ["R304:eth3", "R305:eth4"]
+        - endpoints: ["R304:eth4", "R5001:eth1"]
+        - endpoints: ["R1001:eth2", "C1-S1:eth1"]
+        - endpoints: ["R1001:eth3", "C1-S2:eth1"]
+        - endpoints: ["R1001:eth4", "C1-S3:eth1"]
+        - endpoints: ["R1001:eth5", "C1-S4:eth1"]
+        - endpoints: ["R2001:eth2", "C2-S1:eth1"]
+        - endpoints: ["R2001:eth3", "C2-S2:eth1"]
+        - endpoints: ["R2001:eth4", "C2-S3:eth1"]
+        - endpoints: ["R2001:eth5", "C2-S4:eth1"]
+        - endpoints: ["R3001:eth2", "C3-S1:eth1"]
+        - endpoints: ["R3001:eth3", "C3-S2:eth1"]
+        - endpoints: ["R3001:eth4", "C3-S3:eth1"]
+        - endpoints: ["R3001:eth5", "C3-S4:eth1"]
+        - endpoints: ["R4001:eth2", "Consumer1:eth1"]
+        - endpoints: ["R4001:eth3", "Consumer2:eth1"]
+        - endpoints: ["R5001:eth2", "Consumer3:eth1"]
+        - endpoints: ["R5001:eth3", "Consumer4:eth1"]

@@ -1,3 +1,9 @@
+
+
+# Configuration on clab
+configuration_generation/code/routers/
+configuration_generation/code/clab-default-cdn-lab/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
