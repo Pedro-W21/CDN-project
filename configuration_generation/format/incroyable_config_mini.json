@@ -1,0 +1,361 @@
+{
+    "Les_AS":[
+        {
+            "ipv6_prefix":"2001:100::/64",
+            "AS_number":100,
+            "routers":["R1", "R2", "R3", "R4"],
+            "internal_routing":"OSPF",
+            "connected_AS":[[110, "peer", {"R1":"2001:201::/64"}], [130, "peer", {"R3":"2001:601::/64"}], [1000, "client", {"R4":"2001:802::/64"}], [1200, "client", {"R2":"2001:1201::/64"}]],
+            "loopback_prefix":"2001:110::/128"
+        },
+        {
+            "ipv6_prefix":"2001:300::/64",
+            "AS_number":110,
+            "routers":["R11", "R12", "R13", "R14"],
+            "internal_routing":"OSPF",
+            "connected_AS":[[100, "peer", {"R11":"2001:201::/64"}], [120, "peer", {"R12":"2001:401::/64"}], [1000, "client", {"R13":"2001:801::/64"}]],
+            "loopback_prefix":"2001:310::/128"
+        },
+        {
+            "ipv6_prefix":"2001:500::/64",
+            "AS_number":120,
+            "routers":["R21", "P1"],
+            "internal_routing":"OSPF",
+            "connected_AS":[[110, "peer", {"R21":"2001:401::/64"}]],
+            "loopback_prefix":"2001:510::/128"
+        },
+        {
+            "ipv6_prefix":"2001:700::/64",
+            "AS_number":130,
+            "routers":["R31", "O1"],
+            "internal_routing":"OSPF",
+            "connected_AS":[[100, "peer", {"R31":"2001:601::/64"}]],
+            "loopback_prefix":"2001:710::/128"
+        },
+
+
+
+        {
+            "ipv6_prefix":"2001:900::/64",
+            "AS_number":1000,
+            "routers":["R101", "R102", "R103", "R104"],
+            "internal_routing":"OSPF",
+            "connected_AS":[[110, "provider", {"R101":"2001:801::/64"}],[100, "provider", {"R102":"2001:802::/64"}], [1100, "peer", {"R103":"2001:1001::/64"}], [10000, "client", {"R101":"2001:1401::/64"}], [13000, "client", {"R104":"2001:2001::/64"}]],
+            "loopback_prefix":"2001:910::/128"
+        },
+        {
+            "ipv6_prefix":"2001:1100::/64",
+            "AS_number":1100,
+            "routers":["R201", "R202", "R203", "R204"],
+            "internal_routing":"OSPF",
+            "connected_AS":[[1000, "peer", {"R201":"2001:1001::/64"}], [1200, "peer", {"R203":"2001:1002::/64"}], [11000, "client", {"R204":"2001:1601::/64"}]],
+            "loopback_prefix":"2001:1110::/128"
+        },
+        {
+            "ipv6_prefix":"2001:1300::/64",
+            "AS_number":1200,
+            "routers":["R301", "R302", "R303", "R304"],
+            "internal_routing":"OSPF",
+            "connected_AS":[[1100, "peer", {"R301":"2001:1002::/64"}], [100, "provider", {"R302":"2001:1201::/64"}], [12000, "client", {"R303":"2001:1801::/64"}], [14000, "client", {"R304":"2001:2201::/64"}]],
+            "loopback_prefix":"2001:1310::/128"
+        },
+
+
+
+        {
+            "ipv6_prefix":"2001:1500::/64",
+            "AS_number":10000,
+            "routers":["R1001", "C1-S1", "C1-S2"],
+            "internal_routing":"OSPF",
+            "connected_AS":[[1000, "provider", {"R1001":"2001:1401::/64"}]],
+            "loopback_prefix":"2001:1510::/128"
+        },
+        {
+            "ipv6_prefix":"2001:1700::/64",
+            "AS_number":11000,
+            "routers":["R2001", "C2-S1", "C2-S2"],
+            "internal_routing":"OSPF",
+            "connected_AS":[[1100, "provider", {"R2001":"2001:1601::/64"}]],
+            "loopback_prefix":"2001:1710::/128"
+        },
+        {
+            "ipv6_prefix":"2001:1900::/64",
+            "AS_number":12000,
+            "routers":["R3001", "C3-S1", "C3-S2"],
+            "internal_routing":"OSPF",
+            "connected_AS":[[1200, "provider", {"R3001":"2001:1801::/64"}]],
+            "loopback_prefix":"2001:1910::/128"
+        },
+
+
+
+        {
+            "ipv6_prefix":"2001:2100::/64",
+            "AS_number":13000,
+            "routers":["R4001", "Consumer1", "Consumer2"],
+            "internal_routing":"OSPF",
+            "connected_AS":[[1000, "provider", {"R4001":"2001:2001::/64"}]],
+            "loopback_prefix":"2001:2110::/128"
+        },
+        {
+            "ipv6_prefix":"2001:2300::/64",
+            "AS_number":14000,
+            "routers":["R5001", "Consumer3", "Consumer4"],
+            "internal_routing":"OSPF",
+            "connected_AS":[[1200, "provider", {"R5001":"2001:2201::/64"}]],
+            "loopback_prefix":"2001:2310::/128"
+        }
+
+
+    ],
+    "Les_routeurs":[
+        {
+            "hostname":"R1",
+            "links":[{"type":"Router", "hostname":"R2"}, {"type":"Router", "hostname":"R4"}, {"type":"Router", "hostname":"R11"}],
+            "AS_number":100
+        },
+        {
+            "hostname":"R2",
+            "links":[{"type":"Router", "hostname":"R1"},{"type":"Router", "hostname":"R3"}, {"type":"Router", "hostname":"R302"}],
+            "AS_number":100
+        },
+        {
+            "hostname":"R3",
+            "links":[{"type":"Router", "hostname":"R2"},{"type":"Router", "hostname":"R4"}, {"type":"Router", "hostname":"R31"}],
+            "AS_number":100
+        },
+        {
+            "hostname":"R4",
+            "links":[{"type":"Router", "hostname":"R1"}, {"type":"Router", "hostname":"R3"}, {"type":"Router", "hostname":"R102"}],
+            "AS_number":100
+        },
+
+
+
+        {
+            "hostname":"R11",
+            "links":[{"type":"Router", "hostname":"R12"}, {"type":"Router", "hostname":"R14"}, {"type":"Router", "hostname":"R1"}],
+            "AS_number":110
+        },
+        {
+            "hostname":"R12",
+            "links":[{"type":"Router", "hostname":"R11"},{"type":"Router", "hostname":"R13"}, {"type":"Router", "hostname":"R21"}],
+            "AS_number":110
+        },
+        {
+            "hostname":"R13",
+            "links":[{"type":"Router", "hostname":"R12"},{"type":"Router", "hostname":"R14"}, {"type":"Router", "hostname":"R101"}],
+            "AS_number":110
+        },
+        {
+            "hostname":"R14",
+            "links":[{"type":"Router", "hostname":"R11"}, {"type":"Router", "hostname":"R13"}],
+            "AS_number":110
+        },
+
+
+
+        {
+            "hostname":"R21",
+            "links":[{"type":"Router", "hostname":"R12"}, {"type":"Producer Client", "hostname":"P1"}],
+            "AS_number":120
+        },
+
+
+
+        {
+            "hostname":"R31",
+            "links":[{"type":"Router", "hostname":"R3"}, {"type":"Origin Server", "hostname":"O1"}],
+            "AS_number":130
+        },
+
+
+
+
+        {
+            "hostname":"R101",
+            "links":[{"type":"Router", "hostname":"R102"},{"type":"Router", "hostname":"R104"}, {"type":"Router", "hostname":"R13"}, {"type":"Router", "hostname":"R1001"}],
+            "AS_number":1000
+        },
+        {
+            "hostname":"R102",
+            "links":[{"type":"Router", "hostname":"R101"},{"type":"Router", "hostname":"R103"}, {"type":"Router", "hostname":"R4"}],
+            "AS_number":1000
+        },
+        {
+            "hostname":"R103",
+            "links":[{"type":"Router", "hostname":"R102"},{"type":"Router", "hostname":"R104"}, {"type":"Router", "hostname":"R201"}],
+            "AS_number":1000
+        },
+        {
+            "hostname":"R104",
+            "links":[{"type":"Router", "hostname":"R101"},{"type":"Router", "hostname":"R103"}, {"type":"Router", "hostname":"R4001"}],
+            "AS_number":1000
+        },
+
+
+        {
+            "hostname":"R201",
+            "links":[{"type":"Router", "hostname":"R202"}, {"type":"Router", "hostname":"R204"}, {"type":"Router", "hostname":"R103"}],
+            "AS_number":1100
+        },
+        {
+            "hostname":"R202",
+            "links":[{"type":"Router", "hostname":"R201"},{"type":"Router", "hostname":"R203"}],
+            "AS_number":1100
+        },
+        {
+            "hostname":"R203",
+            "links":[{"type":"Router", "hostname":"R202"},{"type":"Router", "hostname":"R204"}, {"type":"Router", "hostname":"R301"}],
+            "AS_number":1100
+        },
+        {
+            "hostname":"R204",
+            "links":[{"type":"Router", "hostname":"R201"},{"type":"Router", "hostname":"R203"}, {"type":"Router", "hostname":"R2001"}],
+            "AS_number":1100
+        },
+
+
+
+        {
+            "hostname":"R301",
+            "links":[{"type":"Router", "hostname":"R302"}, {"type":"Router", "hostname":"R304"}, {"type":"Router", "hostname":"R203"}],
+            "AS_number":1200
+        },
+        {
+            "hostname":"R302",
+            "links":[{"type":"Router", "hostname":"R301"},{"type":"Router", "hostname":"R303"}, {"type":"Router", "hostname":"R2"}],
+            "AS_number":1200
+        },
+        {
+            "hostname":"R303",
+            "links":[{"type":"Router", "hostname":"R302"},{"type":"Router", "hostname":"R304"}, {"type":"Router", "hostname":"R3001"}],
+            "AS_number":1200
+        },
+        {
+            "hostname":"R304",
+            "links":[{"type":"Router", "hostname":"R301"},{"type":"Router", "hostname":"R303"}, {"type":"Router", "hostname":"R5001"}],
+            "AS_number":1200
+        },
+
+
+
+        {
+            "hostname":"R1001",
+            "links":[{"type":"Router", "hostname":"R101"}, {"type":"Surrogate", "hostname":"C1-S1"}, {"type":"Surrogate", "hostname":"C1-S2"}],
+            "AS_number":10000
+        },
+        {
+            "hostname":"R2001",
+            "links":[{"type":"Router", "hostname":"R204"}, {"type":"Surrogate", "hostname":"C2-S1"}, {"type":"Surrogate", "hostname":"C2-S2"}],
+            "AS_number":11000
+        },
+        {
+            "hostname":"R3001",
+            "links":[{"type":"Router", "hostname":"R303"}, {"type":"Surrogate", "hostname":"C3-S1"}, {"type":"Surrogate", "hostname":"C3-S2"}],
+            "AS_number":12000
+        },
+
+
+        {
+            "hostname":"R4001",
+            "links":[{"type":"Router", "hostname":"R104"}, {"type":"Consumer Client", "hostname":"Consumer1"}, {"type":"Surrogate", "hostname":"Consumer2"}],
+            "AS_number":13000
+        },
+        {
+            "hostname":"R5001",
+            "links":[{"type":"Router", "hostname":"R304"}, {"type":"Consumer Client", "hostname":"Consumer3"}, {"type":"Surrogate", "hostname":"Consumer4"}],
+            "AS_number":14000
+        }
+
+
+    ],
+    "Les_non_routeurs":[
+        {
+            "hostname":"P1",
+            "image":"cdn-producer"
+        },
+        {
+            "hostname":"O1",
+            "image":"cdn-origin",
+            "set_ips":["2001:db8::5/128"]
+        },
+
+        {
+            "hostname":"C1-S1",
+            "image":"cdn-surrogate",
+            "set_ips":["2001:db8::1/128", "2001:db8:1::2/128"]
+        },
+        {
+            "hostname":"C1-S2",
+            "image":"cdn-surrogate",
+            "set_ips":["2001:db8::1/128", "2001:db8:1::3/128"]
+        },
+        {
+            "hostname":"C1-S3",
+            "image":"cdn-surrogate",
+            "set_ips":["2001:db8::1/128", "2001:db8:1::4/128"]
+        },
+        {
+            "hostname":"C1-S4",
+            "image":"cdn-surrogate",
+            "set_ips":["2001:db8::1/128", "2001:db8:1::5/128"]
+        },
+
+        {
+            "hostname":"C2-S1",
+            "image":"ghcr.io/hellt/network-multitool"
+        },
+        {
+            "hostname":"C2-S2",
+            "image":"ghcr.io/hellt/network-multitool"
+        },
+        {
+            "hostname":"C2-S3",
+            "image":"ghcr.io/hellt/network-multitool"
+        },
+        {
+            "hostname":"C2-S4",
+            "image":"ghcr.io/hellt/network-multitool"
+        },
+        
+        {
+            "hostname":"C3-S1",
+            "image":"cdn-surrogate",
+            "set_ips":["2001:db8::1/128", "2001:db8:2::2/128"]
+        },
+        {
+            "hostname":"C3-S2",
+            "image":"cdn-surrogate",
+            "set_ips":["2001:db8::1/128", "2001:db8:2::3/128"]
+        },
+        {
+            "hostname":"C3-S3",
+            "image":"cdn-surrogate",
+            "set_ips":["2001:db8::1/128", "2001:db8:2::4/128"]
+        },
+        {
+            "hostname":"C3-S4",
+            "image":"cdn-surrogate",
+            "set_ips":["2001:db8::1/128", "2001:db8:2::5/128"]
+        },
+        
+        {
+            "hostname":"Consumer1",
+            "image":"cdn-consumer"
+        },
+        {
+            "hostname":"Consumer2",
+            "image":"cdn-consumer"
+        },
+        {
+            "hostname":"Consumer3",
+            "image":"cdn-consumer"
+        },
+        {
+            "hostname":"Consumer4",
+            "image":"cdn-consumer"
+        }
+        
+    ]
+}
