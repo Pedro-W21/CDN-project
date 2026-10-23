@@ -5,22 +5,20 @@ import socket
 import httpx
 from fastapi import FastAPI, Request, Response
 
-from config import CACHE_MAX_BYTES, CLUSTERS, HTTP_PORT, IP_ORIGIN_SERVER, node_url
+from config import CACHE_MAX_BYTES, HTTP_PORT, URL_ORIGIN, get_members, node_url
 
 NAME = socket.gethostname()  # "s1", "s4"...
-
-
-def locate(name):
-    for cluster, members in CLUSTERS.items():
-        if name in members:
-            return cluster, members
-    raise SystemExit(f"{name} n'appartient à aucun cluster de config.py")
-
-
-CLUSTER, MEMBERS = locate(NAME)
-ORIGIN = node_url(IP_ORIGIN_SERVER)
-PEERS = [node_url(ip) for ip in MEMBERS.values()]  # seulement MON cluster
-SELF = node_url(MEMBERS[NAME])
+"""
+MEMBERS = [ 
+    "C1-S1": ipaddress.IPv6Address("2001:db8:1::2"),
+    "C1-S2": ipaddress.IPv6Address("2001:db8:1::3"),
+    "C1-S3": ipaddress.IPv6Address("2001:db8:1::4"),
+    "C1-S4": ipaddress.IPv6Address("2001:db8:1::5"),
+]
+"""
+CLUSTER, MEMBERS = get_members(NAME)
+URL_PEERS = [node_url(ip) for ip in MEMBERS.values()]  # seulement MON cluster
+URL_SELF = node_url(MEMBERS[NAME])
 
 MAX_BYTES = int(os.environ.get("CACHE_MAX_BYTES", CACHE_MAX_BYTES))
 
@@ -55,13 +53,16 @@ app = FastAPI()
 
 transport = httpx.AsyncHTTPTransport(local_address=str(MEMBERS[NAME]))
 client = httpx.AsyncClient(
-    timeout=httpx.Timeout(5.0, connect=2.0), follow_redirects=False, trust_env=False, transport=transport
+    timeout=httpx.Timeout(5.0, connect=2.0),
+    follow_redirects=False,
+    trust_env=False,
+    transport=transport,
 )
 
 
 def owner_of(key: str) -> str:
     """Rendezvous hashing : le membre au meilleur score est le propriétaire."""
-    return max(PEERS, key=lambda p: hashlib.sha256((p + key).encode()).digest())
+    return max(URL_PEERS, key=lambda p: hashlib.sha256((p + key).encode()).digest())
 
 
 async def fetch(url: str, internal: bool = False):
@@ -94,22 +95,22 @@ async def serve_local(key, hit_label, miss_label, owner=None):
     entry = cache.get(key)
     if entry:
         cache[key] = cache.pop(key)  # LRU : on remet l'entrée en fin de dict
-        return reply(entry[0], entry[1], entry[2], hit_label, owner or SELF)
+        return reply(entry[0], entry[1], entry[2], hit_label, owner or URL_SELF)
 
     try:
-        status, ctype, body, _ = await fetch(ORIGIN + key)
+        status, ctype, body, _ = await fetch(URL_ORIGIN + key)
     except Exception as e:
         return reply(
             502,
             "text/plain",
             f"Origin unreachable: {e}\n".encode(),
             "ERROR",
-            owner or SELF,
+            owner or URL_SELF,
         )
 
     if status == 200:
         cache_put(key, status, ctype, body)
-    return reply(status, ctype, body, miss_label, owner or SELF)
+    return reply(status, ctype, body, miss_label, owner or URL_SELF)
 
 
 @app.delete("/purge/{full_path:path}")
@@ -129,11 +130,11 @@ async def handle(request: Request, full_path: str):
     internal = request.headers.get("X-Internal") == "1"
 
     # Requête d'un pair : jamais de re-relais (évite les boucles)
-    if internal or not PEERS:
+    if internal or not URL_PEERS:
         return await serve_local(key, "HIT", "MISS")
 
     owner = owner_of(key)
-    if owner == SELF:
+    if owner == URL_SELF:
         return await serve_local(key, "HIT", "MISS")
 
     # Pas propriétaire : on demande au propriétaire
@@ -151,7 +152,7 @@ if __name__ == "__main__":
     import uvicorn
 
     print(
-        f"[{NAME}] :{HTTP_PORT} origin={ORIGIN} cache={MAX_BYTES}o membres={PEERS}",
+        f"[{NAME}] :{HTTP_PORT} origin={URL_ORIGIN} cache={MAX_BYTES}o membres={URL_PEERS}",
         flush=True,
     )
     uvicorn.run(app, host="::", port=HTTP_PORT)

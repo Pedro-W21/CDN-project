@@ -22,3 +22,4 @@ receive `DELETE  /purge/{path}`  -> removes `/{path}` from this surrogate's cach
 `X-Cache`      -> HIT / MISS / PEER-HIT / PEER-MISS / FALLBACK / ERROR
 `X-Surrogate`  -> name of the surrogate that answered
 `X-Owner`      -> URL of the surrogate that owns the content
+`X-Internal`   -> 1 / 0

@@ -13,6 +13,13 @@ def image_path(name: str) -> Path:
     return IMAGES_DIR / f"{name}.jpg"
 
 
+def get_members(name):
+    for cluster, members in CLUSTERS.items():
+        if name in members:
+            return cluster, members
+    raise SystemExit(f"{name} n'appartient à aucun cluster de config.py")
+
+
 # Only simple names, so "../../etc/passwd" can't escape IMAGES_DIR
 VALID_NAME = re.compile(r"^[A-Za-z0-9_-]+$")
 IMAGES_DIR = Path("images")
@@ -52,6 +59,6 @@ HTTP_PORT = 8000
 URL_IMAGE_LIST = f"{node_url(IP_ORIGIN_SERVER)}/image"
 URL_IMAGE_GET = lambda image_name: f"{node_url(IP_SERVICE)}/image/{image_name}"
 URL_IMAGE_POST = lambda image_name: f"{node_url(IP_ORIGIN_SERVER)}/image/{image_name}"
-
+URL_ORIGIN = node_url(IP_ORIGIN_SERVER)
 
 STARTUP_TIMER = 120
