@@ -16,7 +16,7 @@ while True:
     sleep(5)
 
     for name in images:
-        print(name)
+        print("getting the image : ", name)
         if LOCAL_TESTING:
             response = requests.get(f"http://localhost:8000/image/{name}")
         else:
