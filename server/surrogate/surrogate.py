@@ -50,7 +50,7 @@ def cache_put(key, status, ctype, body):
     cache_size += size
 
     print(f"[{NAME}] cache updated: key={key}, size={cache_size}")
-    print(f"[{NAME}] cache actuel = {cache}")
+    print(f"[{NAME}] cache keys = {list(cache.keys())}")
 
 app = FastAPI()
 
