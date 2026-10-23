@@ -32,6 +32,7 @@ def cache_put(key, status, ctype, body):
 
     # Objet plus gros que tout le cache : on ne le stocke pas
     if size > MAX_BYTES:
+        print(f"[{NAME}] cache_put: {key} ignoré (taille trop grande: {size} > {MAX_BYTES})")
         return
 
     # Si la clé existe déjà (deux MISS simultanés), on retire l'ancienne version
@@ -48,6 +49,8 @@ def cache_put(key, status, ctype, body):
     cache[key] = (status, ctype, body)
     cache_size += size
 
+    print(f"[{NAME}] cache updated: key={key}, size={cache_size}")
+    print(f"[{NAME}] cache actuel = {cache}")
 
 app = FastAPI()
 
@@ -78,7 +81,7 @@ async def fetch(url: str, internal: bool = False):
 
 
 def reply(status, ctype, body, xcache, owner):
-    return Response(
+    resp = Response(
         content=body,
         status_code=status,
         media_type=ctype,
@@ -89,17 +92,23 @@ def reply(status, ctype, body, xcache, owner):
             "X-Cluster": CLUSTER,
         },
     )
+    print(f"[{NAME}] reply() -> status={status}, ctype={ctype}, xcache={xcache}, owner={owner}")
+    print(f"[{NAME}] response headers = {dict(resp.headers)}")
+    return resp
 
 
 async def serve_local(key, hit_label, miss_label, owner=None):
     entry = cache.get(key)
     if entry:
         cache[key] = cache.pop(key)  # LRU : on remet l'entrée en fin de dict
+        print(f"[{NAME}] CACHE HIT pour {key} => label={hit_label}")
         return reply(entry[0], entry[1], entry[2], hit_label, owner or URL_SELF)
 
+    print(f"[{NAME}] CACHE MISS pour {key} => label={miss_label}")
     try:
         status, ctype, body, _ = await fetch(URL_ORIGIN + key)
     except Exception as e:
+        print(f"[{NAME}] ERROR origin unreachable: {e}")
         return reply(
             502,
             "text/plain",
