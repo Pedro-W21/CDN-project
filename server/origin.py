@@ -25,6 +25,7 @@ def get_real_name(name: str):
 
 @app.get("/image")
 def list_images():
+    print("Consumer get images")
     return sorted(p.stem for p in IMAGES_DIR.glob("*.jpg") if p.stem != "404")
 
 
@@ -36,7 +37,7 @@ def get_image(name: str):
         return FileResponse(
             IMAGES_DIR / "404.jpg", media_type="image/jpeg", status_code=404
         )
-    print("Surrogate GET /image/", name)
+    print(f"Surrogate GET /image/{name}")
     return FileResponse(path, media_type="image/jpeg")
 
 
@@ -54,7 +55,7 @@ async def upload_image(name: str, file: UploadFile):
     path = image_path(real_name)
     path.write_bytes(content)
 
-    print("Producer POST /image/", real_name)
+    print(f"Producer POST /image/{real_name}")
     return {"image": real_name}
 
 
@@ -67,7 +68,7 @@ async def delete_image(name: str):
 
     path.unlink()
 
-    print("Producer DELETE /image/", name)
+    print(f"Producer DELETE /image/{name}")
     return {"image": name}
 
 
