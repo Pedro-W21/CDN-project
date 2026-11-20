@@ -5,12 +5,8 @@ import ipaddress
 import re
 from pathlib import Path
 
-from fastapi import HTTPException
-
 
 def image_path(name: str) -> Path:
-    if not VALID_NAME.match(name):
-        raise HTTPException(status_code=400, detail="invalid image name")
     return IMAGES_DIR / f"{name}.jpg"
 
 
@@ -22,7 +18,6 @@ def get_members(name):
 
 
 # Only simple names, so "../../etc/passwd" can't escape IMAGES_DIR
-VALID_NAME = re.compile(r"^[A-Za-z0-9_-]+$")
 IMAGES_DIR = Path("images")
 
 # Port every node (origin and surrogates) listens on

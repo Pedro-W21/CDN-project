@@ -25,7 +25,7 @@ while True:
         images = response.json()
 
         counter += 1
-        print(f"[consumer.py - region : {REGION}] Going to fetch other region in {counter % 10} steps")
+        print(f"[consumer.py - region : {REGION}] Going to fetch other region in {10 - counter % 10} steps")
         images = region_filter(images, counter)
 
         sleep(5)

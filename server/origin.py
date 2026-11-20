@@ -16,10 +16,14 @@ app = FastAPI()
 
 
 def get_real_name(name: str):
-    if os.access(IMAGES_DIR / name, 1):
+    path = IMAGES_DIR 
+    
+    if not path.exists():
         return name
-    else:
-        return name + str(time_ns())
+    path = path / name
+    a = f"{path.stem}-{time_ns()}{path.suffix}"
+    print(a)
+    return a
 
 
 @app.get("/image")
