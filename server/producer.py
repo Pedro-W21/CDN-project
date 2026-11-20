@@ -15,7 +15,7 @@ counter = 0
 dataBase = []
 
 while True:
-    size = (random.randint(200, 1024), random.randint(200, 1024))
+    size = (random.randint(200, 400), random.randint(200, 400)) if counter % 10 != 0 else (1024, 1024)
     print(f"[producer.py] updating an image in {11 - counter % 10} steps current one is created to size {size}")
 
     counter += 1
