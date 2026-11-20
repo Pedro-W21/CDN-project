@@ -316,11 +316,11 @@
         
         {
             "hostname":"Consumer1",
-            "image":"cdn-consumer"
+            "image":"cdn-consumer-fr"
         },
         {
             "hostname":"Consumer2",
-            "image":"cdn-consumer"
+            "image":"cdn-consumer-en"
         }
         
     ]
