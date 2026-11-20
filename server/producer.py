@@ -2,6 +2,7 @@ import io
 import random
 from time import sleep, time
 
+import json
 import requests
 from config import LOCAL_TESTING, STARTUP_TIMER, URL_IMAGE_POST
 from PIL import Image
@@ -48,11 +49,13 @@ while True:
                 f"{URL_IMAGE_POST(name)}",
                 files={"file": (name, buffer, "image/jpeg")},
             )
-            dataBase.append(name)
-            print(f"[producer.py] published {name} image to origin")
+            real_name = json.loads(response.text).get("image")
+            dataBase.append(real_name)
+            print(f"[producer.py] published {real_name} image to origin")
 
         print("[producer.py]", response.status_code, response.text)
 
     except Exception as e:
         print(f"Restarting work in 5 seconds because of... {e}")
-    sleep(5)
+    sleep(1)
+    # sleep(5)

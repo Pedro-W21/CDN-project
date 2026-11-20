@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def image_path(name: str) -> Path:
-    return IMAGES_DIR / f"{name}.jpg"
+    return IMAGES_DIR / f"{name}"
 
 
 def get_members(name):
@@ -57,4 +57,4 @@ URL_IMAGE_GET = lambda image_name: f"{node_url(IP_SERVICE)}/image/{image_name}"
 URL_IMAGE_POST = lambda image_name: f"{node_url(IP_ORIGIN_SERVER)}/image/{image_name}"
 URL_ORIGIN = node_url(IP_ORIGIN_SERVER)
 
-STARTUP_TIMER = 120
+STARTUP_TIMER = 60

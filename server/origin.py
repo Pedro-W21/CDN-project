@@ -1,6 +1,7 @@
 import os
 from time import sleep, time_ns
 
+from pathlib import Path
 from config import (
     HTTP_PORT,
     IMAGES_DIR,
@@ -15,21 +16,21 @@ from fastapi.responses import FileResponse
 app = FastAPI()
 
 
-def get_real_name(name: str):
-    path = IMAGES_DIR 
-    
-    if not path.exists():
-        return name
-    path = path / name
-    a = f"{path.stem}-{time_ns()}{path.suffix}"
-    print(a)
-    return a
+def get_real_name(name: str) -> str:
+    path = IMAGES_DIR / name
+
+    print("PATH : ", path)
+    if not path.is_file():
+        return f"{path.stem}-{time_ns()}{path.suffix}"
+
+    print("ALREADY EXISTS")
+    return name
 
 
 @app.get("/image")
 def list_images():
     print("[origin.py] Consumer get images")
-    return sorted(p.stem for p in IMAGES_DIR.glob("*.jpg") if p.stem != "404")
+    return sorted(p.name for p in IMAGES_DIR.glob("*.jpg") if p.name != "404.jpg")
 
 
 @app.get("/image/{name}")
@@ -48,8 +49,8 @@ def get_image(name: str):
 async def upload_image(name: str, file: UploadFile):
     """Called by the producer: store the image. Surrogates fetch it later with a GET."""
     real_name = get_real_name(name)
-    if name == real_name:
-        await delete_image(name)
+    if real_name == name:
+        await delete_image(real_name)
 
     if file.content_type != "image/jpeg":
         raise HTTPException(status_code=415, detail="only image/jpeg is supported")
@@ -65,7 +66,7 @@ async def upload_image(name: str, file: UploadFile):
 @app.delete("/image/{name}")
 async def delete_image(name: str):
     """Called by the producer: remove the image from the origin."""
-    path = image_path(name)
+    path = Path(IMAGES_DIR / name)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="image not found")
 
