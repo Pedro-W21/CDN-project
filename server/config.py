@@ -1,4 +1,5 @@
 LOCAL_TESTING = True
+REGION = "FR"
 
 import ipaddress
 import re

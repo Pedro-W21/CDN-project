@@ -1,4 +1,9 @@
-
+.python-version
+pyproject.toml
+src/
+uv.lock
+.python-version
+.vscode/settings.json
 
 # Configuration on clab
 configuration_generation/code/routers/

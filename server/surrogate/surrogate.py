@@ -3,9 +3,8 @@ import os
 import socket
 
 import httpx
-from fastapi import FastAPI, Request, Response
-
 from config import CACHE_MAX_BYTES, HTTP_PORT, URL_ORIGIN, get_members, node_url
+from fastapi import FastAPI, Request, Response
 
 NAME = socket.gethostname()  # "s1", "s4"...
 """
@@ -32,7 +31,7 @@ def cache_put(key, status, ctype, body):
 
     # Objet plus gros que tout le cache : on ne le stocke pas
     if size > MAX_BYTES:
-        print(f"[{NAME}] cache_put: {key} ignoré (taille trop grande: {size} > {MAX_BYTES})")
+        print(f"[surrogate.py - {NAME}] cache_put: {key} ignoré (taille trop grande: {size} > {MAX_BYTES})")
         return
 
     # Si la clé existe déjà (deux MISS simultanés), on retire l'ancienne version
@@ -44,13 +43,13 @@ def cache_put(key, status, ctype, body):
     while cache and cache_size + size > MAX_BYTES:
         oldest = next(iter(cache))
         cache_size -= len(cache.pop(oldest)[2])
-        print(f"[{NAME}] éviction LRU de {oldest}", flush=True)
+        print(f"[surrogate.py - {NAME}] éviction LRU de {oldest}", flush=True)
 
     cache[key] = (status, ctype, body)
     cache_size += size
 
-    print(f"[{NAME}] cache updated: key={key}, size={cache_size}")
-    print(f"[{NAME}] cache keys = {list(cache.keys())}")
+    print(f"[surrogate.py - {NAME}] cache updated: key={key}, size={cache_size}")
+    print(f"[surrogate.py - {NAME}] cache keys = {list(cache.keys())}")
 
 app = FastAPI()
 

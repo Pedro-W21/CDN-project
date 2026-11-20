@@ -3,11 +3,12 @@ import random
 from time import sleep, time
 
 import requests
+from config import LOCAL_TESTING, STARTUP_TIMER, URL_IMAGE_POST
 from PIL import Image
 
-from config import LOCAL_TESTING, STARTUP_TIMER, URL_IMAGE_POST
-
 sleep(STARTUP_TIMER)
+publishFrenchContent = True
+getNameWithCountry = lambda isFrench, name : "FR_" + name if isFrench else "EN_" + name
 
 while True:
     try:
@@ -27,12 +28,15 @@ while True:
         else:
             # Integer timestamp: a "." would be rejected by VALID_NAME in config.py
             t = int(time())
+            publishFrenchContent = not publishFrenchContent
+            name = getNameWithCountry(publishFrenchContent, f'noise{t}.jpg')
             response = requests.post(
-                f"{URL_IMAGE_POST(f'noise{t}')}",
-                files={"file": (f"noise{t}.jpg", buffer, "image/jpeg")},
+                f"{URL_IMAGE_POST(name)}",
+                files={"file": (name, buffer, "image/jpeg")},
             )
+            print(f"[producer.py] published {name} image to origin")
 
-        print(response.status_code, response.text)
+        print("[producer.py]", response.status_code, response.text)
 
     except Exception as e:
         print(f"Restarting work in 5 seconds because of... {e}")

@@ -1,9 +1,6 @@
 import os
 from time import sleep, time_ns
 
-from fastapi import FastAPI, HTTPException, UploadFile
-from fastapi.responses import FileResponse
-
 from config import (
     HTTP_PORT,
     IMAGES_DIR,
@@ -12,6 +9,8 @@ from config import (
     STARTUP_TIMER,
     image_path,
 )
+from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 
 app = FastAPI()
 
@@ -25,7 +24,7 @@ def get_real_name(name: str):
 
 @app.get("/image")
 def list_images():
-    print("Consumer get images")
+    print("[origin.py] Consumer get images")
     return sorted(p.stem for p in IMAGES_DIR.glob("*.jpg") if p.stem != "404")
 
 
@@ -55,7 +54,7 @@ async def upload_image(name: str, file: UploadFile):
     path = image_path(real_name)
     path.write_bytes(content)
 
-    print(f"Producer POST /image/{real_name}")
+    print(f"[origin.py] Producer POST /image/{real_name}")
     return {"image": real_name}
 
 
@@ -68,7 +67,7 @@ async def delete_image(name: str):
 
     path.unlink()
 
-    print(f"Producer DELETE /image/{name}")
+    print(f"[origin.py] Producer DELETE /image/{name}")
     return {"image": name}
 
 
