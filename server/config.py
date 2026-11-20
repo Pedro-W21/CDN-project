@@ -58,3 +58,6 @@ URL_IMAGE_POST = lambda image_name: f"{node_url(IP_ORIGIN_SERVER)}/image/{image_
 URL_ORIGIN = node_url(IP_ORIGIN_SERVER)
 
 STARTUP_TIMER = 60
+
+CACHE_VIEW_FILE = Path("cache_view.json")
+CACHE_VIEW_REFRESH_TIME = 5

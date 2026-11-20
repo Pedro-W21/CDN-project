@@ -3,8 +3,16 @@ import os
 import socket
 
 import httpx
-from config import CACHE_MAX_BYTES, HTTP_PORT, URL_ORIGIN, get_members, node_url
 from fastapi import FastAPI, Request, Response
+
+from config import (
+    CACHE_MAX_BYTES,
+    CACHE_VIEW_FILE,
+    HTTP_PORT,
+    URL_ORIGIN,
+    get_members,
+    node_url,
+)
 
 NAME = socket.gethostname()  # "s1", "s4"...
 """
@@ -23,7 +31,21 @@ MAX_BYTES = int(os.environ.get("CACHE_MAX_BYTES", CACHE_MAX_BYTES))
 
 cache = {}  # clé -> (status, content-type, corps)
 cache_size = 0
+import json
 
+
+def update_cache_view():
+    data = {
+        "cache_size": cache_size,
+        "max_bytes": MAX_BYTES,
+        "images": [
+            {"key": key, "size": len(value[2])}
+            for key, value in cache.items()
+        ]
+    }
+
+    with open(CACHE_VIEW_FILE, "w") as f:
+        json.dump(data, f, indent=2)
 
 def cache_put(key, status, ctype, body):
     global cache_size
@@ -47,6 +69,8 @@ def cache_put(key, status, ctype, body):
 
     cache[key] = (status, ctype, body)
     cache_size += size
+
+    update_cache_view()
 
     print(f"[surrogate.py - {NAME}] cache updated: key={key}, size={cache_size}")
     print(f"[surrogate.py - {NAME}] cache keys = {list(cache.keys())}")
