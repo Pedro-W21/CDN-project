@@ -10,15 +10,23 @@ sleep(STARTUP_TIMER)
 publishFrenchContent = True
 getNameWithCountry = lambda isFrench, name : "FR_" + name if isFrench else "EN_" + name
 
-while True:
-    try:
-        image = Image.frombytes(
-            "RGB", (256, 256), bytes(random.getrandbits(8) for _ in range(256 * 256 * 3))
-        )
+counter = 0
 
-        buffer = io.BytesIO()
-        image.save(buffer, format="JPEG")
-        buffer.seek(0)
+dataBase = []
+
+while True:
+    size = (random.randint(200, 1024), random.randint(200, 1024))
+    print(f"[producer.py] updating an image in {11 - counter % 10} steps current one is created to size {size}")
+
+    counter += 1
+    image = Image.frombytes(
+        "RGB", (size[0], size[1]), bytes(random.getrandbits(8) for _ in range(size[0] * size[1] * 3))
+    )
+
+    buffer = io.BytesIO()
+    image.save(buffer, format="JPEG")
+    buffer.seek(0)
+    try:
 
         if LOCAL_TESTING:
             response = requests.post(
@@ -26,14 +34,21 @@ while True:
                 files={"file": ("noise.jpg", buffer, "image/jpeg")},
             )
         else:
-            # Integer timestamp: a "." would be rejected by VALID_NAME in config.py
-            t = int(time())
-            publishFrenchContent = not publishFrenchContent
-            name = getNameWithCountry(publishFrenchContent, f'noise{t}.jpg')
+            if counter % 10 == 0:
+                name = dataBase[0]
+                print(f"[producer.py] updating an image {name}")
+            else:
+                # Integer timestamp: a "." would be rejected by VALID_NAME in config.py
+                t = int(time())
+                publishFrenchContent = not publishFrenchContent
+                name = getNameWithCountry(publishFrenchContent, f'noise{t}.jpg')
+                print(f"[producer.py] creating a new image {name}")
+
             response = requests.post(
                 f"{URL_IMAGE_POST(name)}",
                 files={"file": (name, buffer, "image/jpeg")},
             )
+            dataBase.append(name)
             print(f"[producer.py] published {name} image to origin")
 
         print("[producer.py]", response.status_code, response.text)
