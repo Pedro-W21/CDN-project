@@ -368,19 +368,19 @@
         
         {
             "hostname":"Consumer1",
-            "image":"cdn-consumer"
+            "image":"cdn-consumer-fr"
         },
         {
             "hostname":"Consumer2",
-            "image":"cdn-consumer"
+            "image":"cdn-consumer-fr"
         },
         {
             "hostname":"Consumer3",
-            "image":"cdn-consumer"
+            "image":"cdn-consumer-en"
         },
         {
             "hostname":"Consumer4",
-            "image":"cdn-consumer"
+            "image":"cdn-consumer-en"
         }
         
     ]
