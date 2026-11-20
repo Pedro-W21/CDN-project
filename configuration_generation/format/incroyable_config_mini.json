@@ -294,12 +294,12 @@
 
         {
             "hostname":"C2-S1",
-            "image":"ghcr.io/hellt/network-multitool",
+            "image":"cdn-surrogate",
             "set_ips":["2001:db8::1/128", "2001:db8:1::4/128"]
         },
         {
             "hostname":"C2-S2",
-            "image":"ghcr.io/hellt/network-multitool",
+            "image":"cdn-surrogate",
             "set_ips":["2001:db8::1/128", "2001:db8:1::5/128"]
         },
         
