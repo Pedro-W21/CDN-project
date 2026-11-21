@@ -25,7 +25,6 @@ while True:
         images = response.json()
 
         counter += 1
-        print(f"[consumer.py - region : {REGION}] Going to fetch other region in {10 - counter % 10} steps")
         images = region_filter(images, counter)
 
         sleep(5)
@@ -35,6 +34,7 @@ while True:
                 response = requests.get(f"http://localhost:8000/image/{name}")
             else:
                 response = requests.get(URL_IMAGE_GET(name))
+                print(f"[consumer.py] GET /image/{name} from surrogate")
 
             if response.status_code == 200:
                 with open(f"{name}.jpg", "wb") as f:

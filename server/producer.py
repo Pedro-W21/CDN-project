@@ -17,7 +17,6 @@ dataBase = []
 
 while True:
     size = (random.randint(200, 400), random.randint(200, 400)) if counter % 10 != 0 else (1024, 1024)
-    print(f"[producer.py] updating an image in {11 - counter % 10} steps current one is created to size {size}")
 
     counter += 1
     image = Image.frombytes(
@@ -37,13 +36,11 @@ while True:
         else:
             if counter % 10 == 0:
                 name = dataBase[0]
-                print(f"[producer.py] updating an image {name}")
             else:
                 # Integer timestamp: a "." would be rejected by VALID_NAME in config.py
                 t = int(time())
                 publishFrenchContent = not publishFrenchContent
                 name = getNameWithCountry(publishFrenchContent, f'noise{t}.jpg')
-                print(f"[producer.py] creating a new image {name}")
 
             response = requests.post(
                 f"{URL_IMAGE_POST(name)}",
@@ -51,9 +48,7 @@ while True:
             )
             real_name = json.loads(response.text).get("image")
             dataBase.append(real_name)
-            print(f"[producer.py] published {real_name} image to origin")
-
-        print("[producer.py]", response.status_code, response.text)
+            print(f"[producer.py] - POST image/{real_name} to origin")
 
     except Exception as e:
         print(f"Restarting work in 5 seconds because of... {e}")
