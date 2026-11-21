@@ -19,17 +19,15 @@ app = FastAPI()
 def get_real_name(name: str) -> str:
     path = IMAGES_DIR / name
 
-    print("PATH : ", path)
     if not path.is_file():
         return f"{path.stem}-{time_ns()}{path.suffix}"
 
-    print("ALREADY EXISTS")
     return name
 
 
 @app.get("/image")
 def list_images():
-    print("[origin.py] Consumer get images")
+    print("[origin.py] - GET /image to consumer")
     return sorted(p.name for p in IMAGES_DIR.glob("*.jpg") if p.name != "404.jpg")
 
 
@@ -41,7 +39,7 @@ def get_image(name: str):
         return FileResponse(
             IMAGES_DIR / "404.jpg", media_type="image/jpeg", status_code=404
         )
-    print(f"Surrogate GET /image/{name}")
+    print(f"[origin.py] - GET /image/{name} to surrogate")
     return FileResponse(path, media_type="image/jpeg")
 
 
@@ -59,7 +57,7 @@ async def upload_image(name: str, file: UploadFile):
     path = image_path(real_name)
     path.write_bytes(content)
 
-    print(f"[origin.py] Producer POST /image/{real_name}")
+    print(f"[origin.py] - POST /image/{real_name} from producer")
     return {"image": real_name}
 
 
@@ -72,7 +70,7 @@ async def delete_image(name: str):
 
     path.unlink()
 
-    print(f"[origin.py] Producer DELETE /image/{name}")
+    print(f"[origin.py] - DELETE /image/{name} to surrogate")
     return {"image": name}
 
 

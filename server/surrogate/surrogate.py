@@ -53,7 +53,7 @@ def cache_put(key, status, ctype, body):
 
     # Objet plus gros que tout le cache : on ne le stocke pas
     if size > MAX_BYTES:
-        print(f"[surrogate.py - {NAME}] cache_put: {key} ignoré (taille trop grande: {size} > {MAX_BYTES})")
+        # print(f"[surrogate.py - {NAME}] cache_put: {key} ignoré (taille trop grande: {size} > {MAX_BYTES})")
         return
 
     # Si la clé existe déjà (deux MISS simultanés), on retire l'ancienne version
@@ -65,15 +65,15 @@ def cache_put(key, status, ctype, body):
     while cache and cache_size + size > MAX_BYTES:
         oldest = next(iter(cache))
         cache_size -= len(cache.pop(oldest)[2])
-        print(f"[surrogate.py - {NAME}] éviction LRU de {oldest}", flush=True)
+        # print(f"[surrogate.py - {NAME}] éviction LRU de {oldest}", flush=True)
 
     cache[key] = (status, ctype, body)
     cache_size += size
 
     update_cache_view()
 
-    print(f"[surrogate.py - {NAME}] cache updated: key={key}, size={cache_size}")
-    print(f"[surrogate.py - {NAME}] cache keys = {list(cache.keys())}")
+    # print(f"[surrogate.py - {NAME}] cache updated: key={key}, size={cache_size}")
+    # print(f"[surrogate.py - {NAME}] cache keys = {list(cache.keys())}")
 
 app = FastAPI()
 
@@ -115,8 +115,8 @@ def reply(status, ctype, body, xcache, owner):
             "X-Cluster": CLUSTER,
         },
     )
-    print(f"[{NAME}] reply() -> status={status}, ctype={ctype}, xcache={xcache}, owner={owner}")
-    print(f"[{NAME}] response headers = {dict(resp.headers)}")
+    # print(f"[{NAME}] reply() -> status={status}, ctype={ctype}, xcache={xcache}, owner={owner}")
+    # print(f"[{NAME}] response headers = {dict(resp.headers)}")
     return resp
 
 
@@ -124,10 +124,10 @@ async def serve_local(key, hit_label, miss_label, owner=None):
     entry = cache.get(key)
     if entry:
         cache[key] = cache.pop(key)  # LRU : on remet l'entrée en fin de dict
-        print(f"[{NAME}] CACHE HIT pour {key} => label={hit_label}")
+        # print(f"[{NAME}] CACHE HIT pour {key} => label={hit_label}")
         return reply(entry[0], entry[1], entry[2], hit_label, owner or URL_SELF)
 
-    print(f"[{NAME}] CACHE MISS pour {key} => label={miss_label}")
+    # print(f"[{NAME}] CACHE MISS pour {key} => label={miss_label}")
     try:
         status, ctype, body, _ = await fetch(URL_ORIGIN + key)
     except Exception as e:
@@ -152,6 +152,7 @@ async def purge(full_path: str):
     old = cache.pop(key, None)
     if old:
         cache_size -= len(old[2])
+    print(f"[surrogate.py] - DELETE /purge/{full_path:path} from origin")
     return {"purged": key, "surrogate": NAME, "found": old is not None}
 
 
@@ -162,16 +163,23 @@ async def handle(request: Request, full_path: str):
     internal = request.headers.get("X-Internal") == "1"
 
     # Requête d'un pair : jamais de re-relais (évite les boucles)
-    if internal or not URL_PEERS:
+    if internal:
+        print(f"[surrogate.py] - GET /{full_path} to surrogate")
+        return await serve_local(key, "HIT", "MISS")
+    if not URL_PEERS:
+        print(f"[surrogate.py] - GET /{full_path} to consumer")
         return await serve_local(key, "HIT", "MISS")
 
     owner = owner_of(key)
     if owner == URL_SELF:
+        print(f"[surrogate.py] - GET /{full_path} to consumer")
         return await serve_local(key, "HIT", "MISS")
 
     # Pas propriétaire : on demande au propriétaire
     try:
+        print(f"[surrogate.py] GET {key} from consumer")
         status, ctype, body, xc = await fetch(owner + key, internal=True)
+        print(f"[surrogate.py] RESPONSE {key} to consumer")
         return reply(status, ctype, body, "PEER-" + (xc or "UNKNOWN"), owner)
     except Exception as e:
         print(
