@@ -79,8 +79,8 @@ def update_cache_view():
         "cache_size": cache_size,
         "max_bytes": MAX_BYTES,
         "images": [
-            {"key": key, "size": len(value[2])}
-            for key, value in cache.items()
+            {"key": key, "size": meta[2]}
+            for key, meta in index.items()
         ]
     }
 
@@ -163,8 +163,7 @@ def reply(status, ctype, body, xcache, owner):
 
 async def serve_local(key, hit_label, miss_label, owner=None):
     entry = cache_get(key)
-    if entry:
-        cache[key] = cache.pop(key)  # LRU : on remet l'entrée en fin de dict
+    if entry:  # cache_get a déjà remis l'entrée en fin d'index (LRU)
         # print(f"[{NAME}] CACHE HIT pour {key} => label={hit_label}")
         return reply(entry[0], entry[1], entry[2], hit_label, owner or URL_SELF)
 
@@ -189,7 +188,15 @@ async def serve_local(key, hit_label, miss_label, owner=None):
 @app.delete("/purge/{full_path:path}")
 async def purge(full_path: str):
     key = "/" + full_path
-    return {"purged": key, "surrogate": NAME, "found": cache_drop(key)}
+    found = cache_drop(key)
+    if found:
+        update_cache_view()
+    print(
+        f"[surrogate.py] - DELETE {key} from origin "
+        f"({'removed from cache' if found else 'not in cache'})",
+        flush=True,
+    )
+    return {"purged": key, "surrogate": NAME, "found": found}
 
 
 @app.get("/{full_path:path}")
@@ -228,7 +235,7 @@ if __name__ == "__main__":
     import uvicorn
 
     print(
-        f"[{NAME}] :{HTTP_PORT} origin={URL_ORIGIN} cache={MAX_BYTES}o membres={URL_PEERS}",
+        f"[{NAME}] :{HTTP_PORT} origin={URL_ORIGIN} surrogates={URL_PEERS} cache={MAX_BYTES}o",
         flush=True,
     )
     uvicorn.run(app, host="::", port=HTTP_PORT)
