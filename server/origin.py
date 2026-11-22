@@ -1,9 +1,7 @@
 import os
 from time import sleep, time_ns
 
-from fastapi import FastAPI, HTTPException, UploadFile
-from fastapi.responses import FileResponse
-
+from pathlib import Path
 from config import (
     HTTP_PORT,
     IMAGES_DIR,
@@ -12,20 +10,25 @@ from config import (
     STARTUP_TIMER,
     image_path,
 )
+from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 
 app = FastAPI()
 
 
-def get_real_name(name: str):
-    if os.access(IMAGES_DIR / name, 1):
-        return name
-    else:
-        return name + str(time_ns())
+def get_real_name(name: str) -> str:
+    path = IMAGES_DIR / name
+
+    if not path.is_file():
+        return f"{path.stem}-{time_ns()}{path.suffix}"
+
+    return name
 
 
 @app.get("/image")
 def list_images():
-    return sorted(p.stem for p in IMAGES_DIR.glob("*.jpg") if p.stem != "404")
+    print("[origin.py] - GET /image to consumer")
+    return sorted(p.name for p in IMAGES_DIR.glob("*.jpg") if p.name != "404.jpg")
 
 
 @app.get("/image/{name}")
@@ -36,7 +39,7 @@ def get_image(name: str):
         return FileResponse(
             IMAGES_DIR / "404.jpg", media_type="image/jpeg", status_code=404
         )
-    print("Surrogate GET /image/", name)
+    print(f"[origin.py] - GET /image/{name} to surrogate")
     return FileResponse(path, media_type="image/jpeg")
 
 
@@ -44,8 +47,8 @@ def get_image(name: str):
 async def upload_image(name: str, file: UploadFile):
     """Called by the producer: store the image. Surrogates fetch it later with a GET."""
     real_name = get_real_name(name)
-    if name == real_name:
-        await delete_image(name)
+    if real_name == name:
+        await delete_image(real_name)
 
     if file.content_type != "image/jpeg":
         raise HTTPException(status_code=415, detail="only image/jpeg is supported")
@@ -54,20 +57,20 @@ async def upload_image(name: str, file: UploadFile):
     path = image_path(real_name)
     path.write_bytes(content)
 
-    print("Producer POST /image/", real_name)
+    print(f"[origin.py] - POST /image/{real_name} from producer")
     return {"image": real_name}
 
 
 @app.delete("/image/{name}")
 async def delete_image(name: str):
     """Called by the producer: remove the image from the origin."""
-    path = image_path(name)
+    path = Path(IMAGES_DIR / name)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="image not found")
 
     path.unlink()
 
-    print("Producer DELETE /image/", name)
+    print(f"[origin.py] - DELETE /image/{name} to surrogate")
     return {"image": name}
 
 

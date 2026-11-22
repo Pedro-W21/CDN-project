@@ -1,29 +1,47 @@
 from time import sleep
 
 import requests
-
-from config import LOCAL_TESTING, STARTUP_TIMER, URL_IMAGE_GET, URL_IMAGE_LIST
+from config import LOCAL_TESTING, REGION, STARTUP_TIMER, URL_IMAGE_GET, URL_IMAGE_LIST
 
 sleep(STARTUP_TIMER)
 
+
+def region_filter(images: list[str], counter:int) -> list[str]:
+    region_images = list(filter(lambda name : name.startswith(REGION), images))
+    if counter % 10 == 0:
+        extraregion_images = list(filter(lambda name : not name.startswith(REGION), images))
+        index_range = len(extraregion_images) // 5
+        region_images += extraregion_images[0:index_range]
+    return region_images
+    
+
+counter = 0
 while True:
-    if LOCAL_TESTING:
-        response = requests.get("http://localhost:8000/image")
-    else:
-        response = requests.get(URL_IMAGE_LIST)
-    images = response.json()
-
-    sleep(5)
-
-    for name in images:
-        print("getting the image : ", name)
+    try:
         if LOCAL_TESTING:
-            response = requests.get(f"http://localhost:8000/image/{name}")
+            response = requests.get("http://localhost:8000/image")
         else:
-            response = requests.get(URL_IMAGE_GET(name))
+            response = requests.get(URL_IMAGE_LIST)
+        images = response.json()
 
-        if response.status_code == 200:
-            with open(f"{name}.jpg", "wb") as f:
-                f.write(response.content)
-        else:
-            print("Image not found:", response.status_code)
+        counter += 1
+        images = region_filter(images, counter)
+
+        sleep(5)
+
+        for name in images:
+            if LOCAL_TESTING:
+                response = requests.get(f"http://localhost:8000/image/{name}")
+            else:
+                response = requests.get(URL_IMAGE_GET(name))
+                print(f"[consumer.py] GET /image/{name} from surrogate")
+
+            if response.status_code == 200:
+                with open(f"{name}.jpg", "wb") as f:
+                    f.write(response.content)
+            else:
+                print("Image not found:", response.status_code)
+
+    except Exception as e: 
+        print(f"Restarting work in 5 seconds because of... {e}")
+        sleep(5)

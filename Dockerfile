@@ -28,6 +28,7 @@ CMD ["python", "origin.py"]
 
 FROM base AS surrogate
 COPY server/surrogate/surrogate.py .
+COPY server/visualize_cache.py .
 CMD ["python", "surrogate.py"]
 
 FROM base AS consumer

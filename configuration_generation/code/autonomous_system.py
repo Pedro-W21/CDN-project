@@ -19,7 +19,7 @@ class AS:
         self.connected_AS = connected_AS
         self.full_community_lists = "".join([f"bgp community-list standard AS{as_num} permit {as_num}:1000\n" for (as_num, _, _) in connected_AS])
         total_not_client = 0
-        self.global_route_map_out = "route-map General-OUT deny 10\n"
+        self.global_route_map_out = "route-map General-OUT permit 10\n"
         for (as_num, state, list_of_transport) in connected_AS:
             if state != "client":
                 self.global_route_map_out += f" match community AS{as_num}\n"
@@ -33,19 +33,19 @@ class AS:
         for (as_num, state, list_of_transport) in connected_AS:
             if state == "peer":
                 self.community_data[as_num] = {
-                    "route_map_in":f"route-map Peer-AS{as_num} permit 10\n set local-preference 200\n set community {as_num}:1000\n!\n",
+                    "route_map_in":f"route-map Peer-AS{as_num} permit 10\n set community {as_num}:1000\n!\n",
                     "route_map_in_bgp_name":f"Peer-AS{as_num}",
                     "community_list":f"bgp community-list standard AS{as_num} permit {as_num}:1000\n"
                 }
             elif state == "provider":
                 self.community_data[as_num] = {
-                    "route_map_in":f"route-map Provider-AS{as_num} permit 10\n set local-preference 100\n set community {as_num}:1000\n!\n",
+                    "route_map_in":f"route-map Provider-AS{as_num} permit 10\n set community {as_num}:1000\n!\n",
                     "route_map_in_bgp_name":f"Provider-AS{as_num}",
                     "community_list":f"bgp community-list standard AS{as_num} permit {as_num}:1000\n"
                 }
             else:
                 self.community_data[as_num] = {
-                    "route_map_in":f"route-map Client-AS{as_num} permit 10\n set local-preference 300\n set community {as_num}:1000\n!\n",
+                    "route_map_in":f"route-map Client-AS{as_num} permit 10\n set community {as_num}:1000\n!\n",
                     "route_map_in_bgp_name":f"Client-AS{as_num}",
                     "community_list":f"bgp community-list standard AS{as_num} permit {as_num}:1000\n"
                 }

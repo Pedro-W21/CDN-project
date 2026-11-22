@@ -1,16 +1,13 @@
 LOCAL_TESTING = True
+REGION = "FR"
 
 import ipaddress
 import re
 from pathlib import Path
 
-from fastapi import HTTPException
-
 
 def image_path(name: str) -> Path:
-    if not VALID_NAME.match(name):
-        raise HTTPException(status_code=400, detail="invalid image name")
-    return IMAGES_DIR / f"{name}.jpg"
+    return IMAGES_DIR / f"{name}"
 
 
 def get_members(name):
@@ -21,7 +18,6 @@ def get_members(name):
 
 
 # Only simple names, so "../../etc/passwd" can't escape IMAGES_DIR
-VALID_NAME = re.compile(r"^[A-Za-z0-9_-]+$")
 IMAGES_DIR = Path("images")
 
 # Port every node (origin and surrogates) listens on
@@ -30,17 +26,17 @@ CACHE_MAX_BYTES = 5 * 1024 * 1024
 
 
 CLUSTERS = {
-    "paris": {
+    "Paris": {
         "C1-S1": ipaddress.IPv6Address("2001:db8:1::2"),
         "C1-S2": ipaddress.IPv6Address("2001:db8:1::3"),
-        "C1-S3": ipaddress.IPv6Address("2001:db8:1::4"),
-        "C1-S4": ipaddress.IPv6Address("2001:db8:1::5"),
     },
-    "lyon": {
+    "Marseille": {
+        "C2-S1": ipaddress.IPv6Address("2001:db8:1::4"),
+        "C2-S2": ipaddress.IPv6Address("2001:db8:1::5"),
+    },
+    "Lyon": {
         "C3-S1": ipaddress.IPv6Address("2001:db8:2::2"),
         "C3-S2": ipaddress.IPv6Address("2001:db8:2::3"),
-        "C3-S3": ipaddress.IPv6Address("2001:db8:2::4"),
-        "C3-S4": ipaddress.IPv6Address("2001:db8:2::5"),
     },
 }
 
@@ -61,4 +57,7 @@ URL_IMAGE_GET = lambda image_name: f"{node_url(IP_SERVICE)}/image/{image_name}"
 URL_IMAGE_POST = lambda image_name: f"{node_url(IP_ORIGIN_SERVER)}/image/{image_name}"
 URL_ORIGIN = node_url(IP_ORIGIN_SERVER)
 
-STARTUP_TIMER = 120
+STARTUP_TIMER = 60
+
+CACHE_VIEW_FILE = Path("cache_view.json")
+CACHE_VIEW_REFRESH_TIME = 5

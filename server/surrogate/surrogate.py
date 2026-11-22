@@ -8,7 +8,14 @@ from pathlib import Path
 import httpx
 from fastapi import FastAPI, Request, Response
 
-from config import CACHE_MAX_BYTES, HTTP_PORT, URL_ORIGIN, get_members, node_url
+from config import (
+    CACHE_MAX_BYTES,
+    CACHE_VIEW_FILE,
+    HTTP_PORT,
+    URL_ORIGIN,
+    get_members,
+    node_url,
+)
 
 NAME = socket.gethostname()  # "s1", "s4"...
 """
@@ -32,6 +39,7 @@ CACHE_DIR.mkdir(parents=True)
 
 index = OrderedDict()   # clé -> (status, content-type, taille), du moins récent au plus récent
 cache_size = 0
+import json
 
 def dump_cache():
     items = ", ".join(f"{k} ({m[2]}o)" for k, m in index.items())
@@ -66,11 +74,24 @@ def cache_get(key):
     return meta[0], meta[1], body
 
 
+def update_cache_view():
+    data = {
+        "cache_size": cache_size,
+        "max_bytes": MAX_BYTES,
+        "images": [
+            {"key": key, "size": len(value[2])}
+            for key, value in cache.items()
+        ]
+    }
+
+    with open(CACHE_VIEW_FILE, "w") as f:
+        json.dump(data, f, indent=2)
+
 def cache_put(key, status, ctype, body):
     global cache_size
     size = len(body)
     if size > MAX_BYTES:
-        print(f"[{NAME}] cache_put: {key} ignoré (taille trop grande: {size} > {MAX_BYTES})")
+        # print(f"[surrogate.py - {NAME}] cache_put: {key} ignoré (taille trop grande: {size} > {MAX_BYTES})")
         return
 
     cache_drop(key)                  # remplace l'ancienne version si elle existe
@@ -85,8 +106,11 @@ def cache_put(key, status, ctype, body):
     tmp.replace(path)
     index[key] = (status, ctype, size)
     cache_size += size
-    print(f"[{NAME}] cache updated: key={key}, size={cache_size}")
-    dump_cache()
+
+    update_cache_view()
+
+    # print(f"[surrogate.py - {NAME}] cache updated: key={key}, size={cache_size}")
+    # print(f"[surrogate.py - {NAME}] cache keys = {list(cache.keys())}")
 
 app = FastAPI()
 
@@ -132,18 +156,19 @@ def reply(status, ctype, body, xcache, owner):
             "X-Cluster": CLUSTER,
         },
     )
-    print(f"[{NAME}] reply() -> status={status}, ctype={ctype}, xcache={xcache}, owner={owner}")
-    print(f"[{NAME}] response headers = {dict(resp.headers)}")
+    # print(f"[{NAME}] reply() -> status={status}, ctype={ctype}, xcache={xcache}, owner={owner}")
+    # print(f"[{NAME}] response headers = {dict(resp.headers)}")
     return resp
 
 
 async def serve_local(key, hit_label, miss_label, owner=None):
     entry = cache_get(key)
     if entry:
-        print(f"[{NAME}] CACHE HIT pour {key} => label={hit_label}")
+        cache[key] = cache.pop(key)  # LRU : on remet l'entrée en fin de dict
+        # print(f"[{NAME}] CACHE HIT pour {key} => label={hit_label}")
         return reply(entry[0], entry[1], entry[2], hit_label, owner or URL_SELF)
 
-    print(f"[{NAME}] CACHE MISS pour {key} => label={miss_label}")
+    # print(f"[{NAME}] CACHE MISS pour {key} => label={miss_label}")
     try:
         status, ctype, body, _ = await fetch(URL_ORIGIN + key)
     except Exception as e:
@@ -174,16 +199,23 @@ async def handle(request: Request, full_path: str):
     internal = request.headers.get("X-Internal") == "1"
 
     # Requête d'un pair : jamais de re-relais (évite les boucles)
-    if internal or not URL_PEERS:
+    if internal:
+        print(f"[surrogate.py] - GET /{full_path} to surrogate")
+        return await serve_local(key, "HIT", "MISS")
+    if not URL_PEERS:
+        print(f"[surrogate.py] - GET /{full_path} to consumer")
         return await serve_local(key, "HIT", "MISS")
 
     owner = owner_of(key)
     if owner == URL_SELF:
+        print(f"[surrogate.py] - GET /{full_path} to consumer")
         return await serve_local(key, "HIT", "MISS")
 
     # Pas propriétaire : on demande au propriétaire
     try:
+        print(f"[surrogate.py] GET {key} from consumer")
         status, ctype, body, xc = await fetch(owner + key, internal=True)
+        print(f"[surrogate.py] RESPONSE {key} to consumer")
         return reply(status, ctype, body, "PEER-" + (xc or "UNKNOWN"), owner)
     except Exception as e:
         print(
