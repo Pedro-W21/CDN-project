@@ -73,8 +73,8 @@ purge_nodes() {  # purge_nodes <chemin sans slash initial> <surrogates...> -> nb
 
 owner_cluster() {
   case "$1" in
-    *2001:db8:1::*) echo paris ;;
-    *2001:db8:2::*) echo lyon ;;
+    s1|s2|s3) echo paris ;;
+    s4|s5|s6) echo lyon ;;
     *) echo other ;;
   esac
 }
@@ -151,7 +151,9 @@ declare -A COUNT
 for i in $(seq 1 20); do
   req "http://$S1/image/img$i"
   COUNT[$XOWNER]=$(( ${COUNT[$XOWNER]:-0} + 1 ))
-  if [[ "$XOWNER" == "http://$S2" && -z "$OWNED_S2" ]]; then OWNED_S2="img$i"; fi
+  if [[ "$XOWNER" == "s2" && -z "$OWNED_S2" ]]; then OWNED_S2="img$i"; fi
+  expect "X-Owner = s3 lui-meme" "$XOWNER" "s3"
+  expect "X-Owner indique toujours s2" "$XOWNER" "s2"
 done
 for k in "${!COUNT[@]}"; do echo "     $k -> ${COUNT[$k]} images"; done
 expect "au moins 2 proprietaires differents" "${#COUNT[@]}" "[2-3]"

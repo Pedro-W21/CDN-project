@@ -1,0 +1,362 @@
+{
+  "freeTextAnnotations": [],
+  "freeShapeAnnotations": [],
+  "trafficRateAnnotations": [],
+  "groupStyleAnnotations": [],
+  "networkNodeAnnotations": [],
+  "nodeAnnotations": [
+    {
+      "id": "R1",
+      "position": {
+        "x": 280,
+        "y": 0
+      }
+    },
+    {
+      "id": "R2",
+      "position": {
+        "x": 180,
+        "y": 160
+      }
+    },
+    {
+      "id": "R3",
+      "position": {
+        "x": 20,
+        "y": 40
+      }
+    },
+    {
+      "id": "R4",
+      "position": {
+        "x": 180,
+        "y": -100
+      }
+    },
+    {
+      "id": "R5",
+      "position": {
+        "x": 120,
+        "y": 20
+      }
+    },
+    {
+      "id": "R11",
+      "position": {
+        "x": 440,
+        "y": -140
+      }
+    },
+    {
+      "id": "R12",
+      "position": {
+        "x": 440,
+        "y": 60
+      }
+    },
+    {
+      "id": "R13",
+      "position": {
+        "x": 520,
+        "y": -80
+      }
+    },
+    {
+      "id": "R14",
+      "position": {
+        "x": 580,
+        "y": -240
+      }
+    },
+    {
+      "id": "R15",
+      "position": {
+        "x": 620,
+        "y": -80
+      }
+    },
+    {
+      "id": "R21",
+      "position": {
+        "x": 260,
+        "y": 120
+      }
+    },
+    {
+      "id": "R31",
+      "position": {
+        "x": -140,
+        "y": 140
+      }
+    },
+    {
+      "id": "R101",
+      "position": {
+        "x": 640,
+        "y": 40
+      }
+    },
+    {
+      "id": "R102",
+      "position": {
+        "x": 420,
+        "y": -40
+      }
+    },
+    {
+      "id": "R103",
+      "position": {
+        "x": 540,
+        "y": 60
+      }
+    },
+    {
+      "id": "R104",
+      "position": {
+        "x": 420,
+        "y": 160
+      }
+    },
+    {
+      "id": "R105",
+      "position": {
+        "x": 540,
+        "y": 160
+      }
+    },
+    {
+      "id": "R201",
+      "position": {
+        "x": 580,
+        "y": 280
+      }
+    },
+    {
+      "id": "R202",
+      "position": {
+        "x": 680,
+        "y": 360
+      }
+    },
+    {
+      "id": "R203",
+      "position": {
+        "x": 560,
+        "y": 420
+      }
+    },
+    {
+      "id": "R204",
+      "position": {
+        "x": 560,
+        "y": 520
+      }
+    },
+    {
+      "id": "R205",
+      "position": {
+        "x": 480,
+        "y": 360
+      }
+    },
+    {
+      "id": "R301",
+      "position": {
+        "x": 340,
+        "y": 520
+      }
+    },
+    {
+      "id": "R302",
+      "position": {
+        "x": 280,
+        "y": 400
+      }
+    },
+    {
+      "id": "R303",
+      "position": {
+        "x": 420,
+        "y": 580
+      }
+    },
+    {
+      "id": "R304",
+      "position": {
+        "x": 280,
+        "y": 620
+      }
+    },
+    {
+      "id": "R305",
+      "position": {
+        "x": 420,
+        "y": 460
+      }
+    },
+    {
+      "id": "R1001",
+      "position": {
+        "x": 820,
+        "y": 120
+      }
+    },
+    {
+      "id": "R2001",
+      "position": {
+        "x": 520,
+        "y": 720
+      }
+    },
+    {
+      "id": "R3001",
+      "position": {
+        "x": 600,
+        "y": 680
+      }
+    },
+    {
+      "id": "R4001",
+      "position": {
+        "x": 260,
+        "y": 280
+      }
+    },
+    {
+      "id": "R5001",
+      "position": {
+        "x": 200,
+        "y": 800
+      }
+    },
+    {
+      "id": "P1",
+      "position": {
+        "x": 100,
+        "y": 240
+      }
+    },
+    {
+      "id": "O1",
+      "position": {
+        "x": -240,
+        "y": 300
+      }
+    },
+    {
+      "id": "C1-S1",
+      "position": {
+        "x": 840,
+        "y": 280
+      }
+    },
+    {
+      "id": "C1-S2",
+      "position": {
+        "x": 940,
+        "y": 240
+      }
+    },
+    {
+      "id": "C1-S3",
+      "position": {
+        "x": 980,
+        "y": 140
+      }
+    },
+    {
+      "id": "C1-S4",
+      "position": {
+        "x": 980,
+        "y": 40
+      }
+    },
+    {
+      "id": "C2-S1",
+      "position": {
+        "x": 680,
+        "y": 740
+      }
+    },
+    {
+      "id": "C2-S2",
+      "position": {
+        "x": 700,
+        "y": 640
+      }
+    },
+    {
+      "id": "C2-S3",
+      "position": {
+        "x": 420,
+        "y": 860
+      }
+    },
+    {
+      "id": "C2-S4",
+      "position": {
+        "x": 520,
+        "y": 900
+      }
+    },
+    {
+      "id": "C3-S1",
+      "position": {
+        "x": 620,
+        "y": 840
+      }
+    },
+    {
+      "id": "C3-S2",
+      "position": {
+        "x": 720,
+        "y": 820
+      }
+    },
+    {
+      "id": "C3-S3",
+      "position": {
+        "x": 780,
+        "y": 740
+      }
+    },
+    {
+      "id": "C3-S4",
+      "position": {
+        "x": 800,
+        "y": 640
+      }
+    },
+    {
+      "id": "Consumer1",
+      "position": {
+        "x": 100,
+        "y": 380
+      }
+    },
+    {
+      "id": "Consumer2",
+      "position": {
+        "x": 160,
+        "y": 460
+      }
+    },
+    {
+      "id": "Consumer3",
+      "position": {
+        "x": 120,
+        "y": 940
+      }
+    },
+    {
+      "id": "Consumer4",
+      "position": {
+        "x": 240,
+        "y": 960
+      }
+    }
+  ],
+  "edgeAnnotations": [],
+  "aliasEndpointAnnotations": [],
+  "viewerSettings": {}
+}

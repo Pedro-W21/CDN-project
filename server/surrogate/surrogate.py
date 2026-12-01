@@ -1,6 +1,9 @@
 import hashlib
 import os
 import socket
+import shutil
+from collections import OrderedDict
+from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, Request, Response
@@ -26,12 +29,49 @@ MEMBERS = [
 CLUSTER, MEMBERS = get_members(NAME)
 URL_PEERS = [node_url(ip) for ip in MEMBERS.values()]  # seulement MON cluster
 URL_SELF = node_url(MEMBERS[NAME])
+PEER_NAMES = {node_url(ip): name for name, ip in MEMBERS.items()}
 
 MAX_BYTES = int(os.environ.get("CACHE_MAX_BYTES", CACHE_MAX_BYTES))
 
-cache = {}  # clé -> (status, content-type, corps)
+CACHE_DIR = Path(os.environ.get("CACHE_DIR", f"/tmp/cache-{NAME}"))
+shutil.rmtree(CACHE_DIR, ignore_errors=True)   # cache vide à chaque démarrage
+CACHE_DIR.mkdir(parents=True)
+
+index = OrderedDict()   # clé -> (status, content-type, taille), du moins récent au plus récent
 cache_size = 0
 import json
+
+def dump_cache():
+    items = ", ".join(f"{k} ({m[2]}o)" for k, m in index.items())
+    print(f"[{NAME}] cache {cache_size}/{MAX_BYTES}o : [{items}]", flush=True)
+
+def body_path(key):
+    return CACHE_DIR / hashlib.sha256(key.encode()).hexdigest()
+
+
+def cache_drop(key):
+    """Supprime une entrée (index + fichier). Renvoie True si elle existait."""
+    global cache_size
+    meta = index.pop(key, None)
+    if meta is None:
+        return False
+    cache_size -= meta[2]
+    body_path(key).unlink(missing_ok=True)
+    return True
+
+
+def cache_get(key):
+    """Renvoie (status, ctype, body) ou None, et marque l'entrée comme récente (LRU)."""
+    meta = index.get(key)
+    if meta is None:
+        return None
+    try:
+        body = body_path(key).read_bytes()
+    except FileNotFoundError:        # fichier disparu : on oublie l'entrée
+        cache_drop(key)
+        return None
+    index.move_to_end(key)
+    return meta[0], meta[1], body
 
 
 def update_cache_view():
@@ -39,8 +79,8 @@ def update_cache_view():
         "cache_size": cache_size,
         "max_bytes": MAX_BYTES,
         "images": [
-            {"key": key, "size": len(value[2])}
-            for key, value in cache.items()
+            {"key": key, "size": meta[2]}
+            for key, meta in index.items()
         ]
     }
 
@@ -50,24 +90,21 @@ def update_cache_view():
 def cache_put(key, status, ctype, body):
     global cache_size
     size = len(body)
-
-    # Objet plus gros que tout le cache : on ne le stocke pas
     if size > MAX_BYTES:
         # print(f"[surrogate.py - {NAME}] cache_put: {key} ignoré (taille trop grande: {size} > {MAX_BYTES})")
         return
 
-    # Si la clé existe déjà (deux MISS simultanés), on retire l'ancienne version
-    old = cache.pop(key, None)
-    if old:
-        cache_size -= len(old[2])
+    cache_drop(key)                  # remplace l'ancienne version si elle existe
+    while index and cache_size + size > MAX_BYTES:   # LRU : on évince les plus anciennes
+        oldest = next(iter(index))
+        cache_drop(oldest)
+        print(f"[{NAME}] éviction LRU de {oldest}", flush=True)
 
-    # LRU : on évince les plus anciennes entrées jusqu'à avoir assez de place
-    while cache and cache_size + size > MAX_BYTES:
-        oldest = next(iter(cache))
-        cache_size -= len(cache.pop(oldest)[2])
-        # print(f"[surrogate.py - {NAME}] éviction LRU de {oldest}", flush=True)
-
-    cache[key] = (status, ctype, body)
+    path = body_path(key)
+    tmp = path.with_suffix(".tmp")   # écriture puis renommage : jamais de fichier à moitié écrit
+    tmp.write_bytes(body)
+    tmp.replace(path)
+    index[key] = (status, ctype, size)
     cache_size += size
 
     update_cache_view()
@@ -91,6 +128,10 @@ def owner_of(key: str) -> str:
     return max(URL_PEERS, key=lambda p: hashlib.sha256((p + key).encode()).digest())
 
 
+def owner_name(owner):
+    return PEER_NAMES.get(owner, owner or "-")
+
+
 async def fetch(url: str, internal: bool = False):
     """GET url -> (statut, content-type, corps, x-cache). Lève une exception si injoignable."""
     headers = {"X-Internal": "1"} if internal else {}
@@ -111,7 +152,7 @@ def reply(status, ctype, body, xcache, owner):
         headers={
             "X-Cache": xcache,
             "X-Surrogate": NAME,
-            "X-Owner": owner or "-",
+            "X-Owner": owner_name(owner),
             "X-Cluster": CLUSTER,
         },
     )
@@ -121,9 +162,8 @@ def reply(status, ctype, body, xcache, owner):
 
 
 async def serve_local(key, hit_label, miss_label, owner=None):
-    entry = cache.get(key)
-    if entry:
-        cache[key] = cache.pop(key)  # LRU : on remet l'entrée en fin de dict
+    entry = cache_get(key)
+    if entry:  # cache_get a déjà remis l'entrée en fin d'index (LRU)
         # print(f"[{NAME}] CACHE HIT pour {key} => label={hit_label}")
         return reply(entry[0], entry[1], entry[2], hit_label, owner or URL_SELF)
 
@@ -147,13 +187,16 @@ async def serve_local(key, hit_label, miss_label, owner=None):
 
 @app.delete("/purge/{full_path:path}")
 async def purge(full_path: str):
-    global cache_size
     key = "/" + full_path
-    old = cache.pop(key, None)
-    if old:
-        cache_size -= len(old[2])
-    print(f"[surrogate.py] - DELETE /purge/{full_path:path} from origin")
-    return {"purged": key, "surrogate": NAME, "found": old is not None}
+    found = cache_drop(key)
+    if found:
+        update_cache_view()
+    print(
+        f"[surrogate.py] - DELETE {key} from origin "
+        f"({'removed from cache' if found else 'not in cache'})",
+        flush=True,
+    )
+    return {"purged": key, "surrogate": NAME, "found": found}
 
 
 @app.get("/{full_path:path}")
@@ -192,7 +235,7 @@ if __name__ == "__main__":
     import uvicorn
 
     print(
-        f"[{NAME}] :{HTTP_PORT} origin={URL_ORIGIN} cache={MAX_BYTES}o membres={URL_PEERS}",
+        f"[{NAME}] :{HTTP_PORT} origin={URL_ORIGIN} surrogates={URL_PEERS} cache={MAX_BYTES}o",
         flush=True,
     )
     uvicorn.run(app, host="::", port=HTTP_PORT)

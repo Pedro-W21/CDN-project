@@ -62,7 +62,9 @@ consumer.py -> prints on each GET
 producer.py -> prints on each POST
 origin.py   -> prints on each GET received & sent and on each DELETE sent
 surrogate.py-> prints : 
-  - on each ...
+  - on each GET it serves itself or forwards to the owner surrogate of its cluster
+  - on each LRU removal 
+  - uvicorn also logs every request it receives, with the client IP and the status code
   - You can see the live cache view of any surrogate by running `python visualize_cache.py` **inside** the surrogate's container
     - helper command : `docker exec -it clab-default-cdn-lab-CX-SY python visualize_cache.py` (replace `X` and `Y` with the cluster and surrogate of your choosing)
     - warning : `visualize_cache.py` only shows as many cache entries as your terminal's height allows.
@@ -102,9 +104,22 @@ DELETE {surrogate}/image/name to every surrogate when it receives an update
 
 GET /image/name to surrogates when asked 
 
-### Surrogate/surrogate.py
-PAUL ALAIDE
-Il faut que tu fix les prints que j'ai mis sur ton surrogate car je suis pas sur du tout
+### surrogate.py
+GET /image/name from a consumer 
+- uses rendezvous hashing to determine the owner of the image
+- if I am the owner : 
+    - if /image/name in cache -> reply from cache 
+        - else GET /image/name to origin, then cache it
+    - else : 
+        - GET /image/name to owner
+        - if owner unreachable serve as if i am the owner
+
+DELETE /purge/image/name
+- remove /image/name from cache
+
+Cache management : 
+- Before adding an image, remove the LRU ones until there is enough 
+- space for the new image in cache
 
 # Annexes
 
