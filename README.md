@@ -58,10 +58,10 @@ Our caching works as follows :
 
 ## Demo 
 all information are in the logs of the routers and pcs.
-consumer.py -> prints on each GET 
-producer.py -> prints on each POST
-origin.py   -> prints on each GET received & sent and on each DELETE sent
-surrogate.py-> prints : 
+- consumer.py -> prints on each GET 
+- producer.py -> prints on each POST
+- origin.py   -> prints on each GET received & sent and on each DELETE sent
+- surrogate.py-> prints : 
   - on each GET it serves itself or forwards to the owner surrogate of its cluster
   - on each LRU removal 
   - uvicorn also logs every request it receives, with the client IP and the status code
