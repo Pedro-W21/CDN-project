@@ -57,7 +57,8 @@ URL_IMAGE_GET = lambda image_name: f"{node_url(IP_SERVICE)}/image/{image_name}"
 URL_IMAGE_POST = lambda image_name: f"{node_url(IP_ORIGIN_SERVER)}/image/{image_name}"
 URL_ORIGIN = node_url(IP_ORIGIN_SERVER)
 
-STARTUP_TIMER = 60
+STARTUP_TIMER = 80
 
 CACHE_VIEW_FILE = Path("cache_view.json")
 CACHE_VIEW_REFRESH_TIME = 5
+FULL_PATH_TEST = 200

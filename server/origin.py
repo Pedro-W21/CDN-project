@@ -1,8 +1,6 @@
 import asyncio
-import os
-from time import sleep, time_ns
-
 from pathlib import Path
+from time import sleep, time_ns
 
 import httpx
 from config import (
@@ -19,15 +17,11 @@ from fastapi.responses import FileResponse
 
 app = FastAPI()
 
-# Client used to purge the surrogates. Bound to the origin's own address so the
-# replies come back here, with short timeouts so a dead surrogate doesn't block the producer.
 purge_client = httpx.AsyncClient(
     timeout=httpx.Timeout(2.0, connect=1.0),
     trust_env=False,
     transport=httpx.AsyncHTTPTransport(local_address=str(IP_ORIGIN_SERVER)),
 )
-
-
 async def purge_one(ip, name: str):
     url = f"{node_url(ip)}/purge/image/{name}"
     try:
