@@ -18,14 +18,6 @@ from config import (
 )
 
 NAME = socket.gethostname()  # "s1", "s4"...
-"""
-MEMBERS = [ 
-    "C1-S1": ipaddress.IPv6Address("2001:db8:1::2"),
-    "C1-S2": ipaddress.IPv6Address("2001:db8:1::3"),
-    "C1-S3": ipaddress.IPv6Address("2001:db8:1::4"),
-    "C1-S4": ipaddress.IPv6Address("2001:db8:1::5"),
-]
-"""
 CLUSTER, MEMBERS = get_members(NAME)
 URL_PEERS = [node_url(ip) for ip in MEMBERS.values()]  # seulement MON cluster
 URL_SELF = node_url(MEMBERS[NAME])
@@ -41,9 +33,9 @@ index = OrderedDict()   # clé -> (status, content-type, taille), du moins réce
 cache_size = 0
 import json
 
-def dump_cache():
-    items = ", ".join(f"{k} ({m[2]}o)" for k, m in index.items())
-    print(f"[{NAME}] cache {cache_size}/{MAX_BYTES}o : [{items}]", flush=True)
+# def dump_cache():
+#     items = ", ".join(f"{k} ({m[2]}o)" for k, m in index.items())
+#     print(f"[{NAME}] cache {cache_size}/{MAX_BYTES}o : [{items}]", flush=True)
 
 def body_path(key):
     return CACHE_DIR / hashlib.sha256(key.encode()).hexdigest()
