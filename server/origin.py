@@ -39,7 +39,6 @@ async def purge_one(ip, name: str):
 
 
 async def purge_surrogates(name: str):
-    """Tell every surrogate (unique addresses, not anycast) to drop its cached copy, in parallel."""
     await asyncio.gather(*(purge_one(ip, name) for ip in IP_SURROGATES))
 
 
@@ -77,15 +76,14 @@ async def upload_image(name: str, file: UploadFile):
         raise HTTPException(status_code=415, detail="only image/jpeg is supported")
 
     real_name = get_real_name(name)
-    is_update = real_name == name   # the name already exists: new version of an existing image
+    is_update = real_name == name   
 
     content = await file.read()
     path = image_path(real_name)
-    path.write_bytes(content)       # overwrites the old version if there was one
+    path.write_bytes(content)       
 
     print(f"[origin.py] - POST /image/{real_name} from producer")
 
-    # Purge AFTER writing: a surrogate that misses right after the purge gets the new version
     if is_update:
         await purge_surrogates(real_name)
     return {"image": real_name}
